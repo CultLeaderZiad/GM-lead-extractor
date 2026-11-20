@@ -1,0 +1,28 @@
+{
+  "cap": 100,
+  "few_reviews_below": 10,
+  "low_rating_below": 4,
+  "slow_ms": 4000,
+  "bands": [
+    {"id": "top", "min": 75},
+    {"id": "high", "min": 50},
+    {"id": "mid", "min": 25},
+    {"id": "low", "min": 0}
+  ],
+  "rules": [
+    {"id": "noWebsite", "label_en": "No website", "label_ar": "لا يوجد موقع", "weight": 26, "offer_hint": "Speed-to-Lead", "when": {"op": "no_owned_website"}},
+    {"id": "notHttps", "label_en": "Website not HTTPS", "label_ar": "الموقع بدون HTTPS", "weight": 10, "offer_hint": "Speed-to-Lead", "when": {"op": "not_https"}},
+    {"id": "unreachable", "label_en": "Website unreachable", "label_ar": "الموقع لا يفتح", "weight": 16, "offer_hint": "Speed-to-Lead", "when": {"op": "site_status", "value": "unreachable"}},
+    {"id": "slow", "label_en": "Website slow to respond", "label_ar": "الموقع بطيء", "weight": 8, "offer_hint": "Speed-to-Lead", "when": {"op": "site_status", "value": "slow"}},
+    {"id": "lowRating", "label_en": "Rating below 4.0", "label_ar": "التقييم أقل من 4", "weight": 12, "offer_hint": "follow-up/reviews", "when": {"op": "rating_below"}},
+    {"id": "fewReviews", "label_en": "Few reviews", "label_ar": "تقييمات قليلة", "weight": 8, "offer_hint": "follow-up/reviews", "when": {"op": "reviews_below"}},
+    {"id": "belowTop10", "label_en": "Fewer reviews than the top 10", "label_ar": "تقييمات أقل من أفضل 10", "weight": 6, "offer_hint": "follow-up/reviews", "when": {"op": "below_top10"}},
+    {"id": "ownerSilent", "label_en": "Owner not replying to reviews", "label_ar": "المالك لا يرد على التقييمات", "weight": 12, "offer_hint": "follow-up/reviews", "when": {"op": "owner_silent"}},
+    {"id": "noBooking", "label_en": "No online booking link", "label_ar": "لا يوجد حجز إلكتروني", "weight": 8, "offer_hint": "No-Show Shield", "when": {"op": "no_booking"}},
+    {"id": "noHours", "label_en": "No hours listed", "label_ar": "لا توجد ساعات عمل", "weight": 8, "offer_hint": "Speed-to-Lead", "when": {"op": "no_hours"}},
+    {"id": "unclaimed", "label_en": "Listing not claimed", "label_ar": "النشاط غير موثّق", "weight": 8, "offer_hint": "Speed-to-Lead", "when": {"op": "unclaimed"}},
+    {"id": "noSocial", "label_en": "No social links", "label_ar": "لا توجد حسابات تواصل", "weight": 12, "offer_hint": "Speed-to-Lead", "when": {"op": "no_social"}},
+    {"id": "noContactChannel", "label_en": "No contact form or WhatsApp link", "label_ar": "لا يوجد نموذج تواصل أو واتساب", "weight": 14, "offer_hint": "Speed-to-Lead", "when": {"op": "no_contact_channel"}},
+    {"id": "switchboard", "label_en": "Only a toll-free or switchboard number", "label_ar": "رقم موحد فقط", "weight": 4, "offer_hint": "deal follow-up", "when": {"op": "switchboard_only"}}
+  ]
+}

@@ -1,13 +1,8 @@
-importScripts("lib/phone.js", "lib/site.js", "lib/email.js", "lib/scoring.js");
+importScripts("config/defaults.js", "lib/config.js", "lib/phone.js", "lib/site.js", "lib/email.js", "lib/scoring.js");
 
-const CONFIG = {
-  MAX_RETRIES: 3,
-  RETRY_DELAY_BASE: 300,
-  FETCH_TIMEOUT: 8000,
-  SUBPAGE_TIMEOUT: 5000,
-  MAX_CONCURRENT_PAGES: 3,
-  EMAIL_CACHE_TTL: 30 * 60 * 1000
-};
+function crawlConfig() {
+  return LeadConfig.get().crawl;
+}
 
 let uiTabId = null;
 let over = false;
@@ -40,7 +35,7 @@ function fetchWithTimeout(resource, options, timeout) {
 function cacheGet(url) {
   const hit = emailCache.get(url);
   if (!hit) return null;
-  if (Date.now() - hit.at > CONFIG.EMAIL_CACHE_TTL) {
+  if (Date.now() - hit.at > crawlConfig().cache_ttl_ms) {
     emailCache.delete(url);
     return null;
   }
@@ -67,7 +62,7 @@ async function mapPool(items, limit, worker) {
 
 async function fetchText(url, timeout) {
   let last = { ok: false, status: 0, text: "", ms: timeout, finalUrl: url, error: "Fetch failed" };
-  for (let attempt = 0; attempt < CONFIG.MAX_RETRIES; attempt++) {
+  for (let attempt = 0; attempt < crawlConfig().max_retries; attempt++) {
     const started = Date.now();
     try {
       const response = await fetchWithTimeout(url, {
@@ -96,8 +91,8 @@ async function fetchText(url, timeout) {
         error: String(err && err.message || err)
       };
     }
-    if (attempt < CONFIG.MAX_RETRIES - 1) {
-      await sleep(CONFIG.RETRY_DELAY_BASE * Math.pow(2, attempt));
+    if (attempt < crawlConfig().max_retries - 1) {
+      await sleep(crawlConfig().retry_delay_ms * Math.pow(2, attempt));
     }
   }
   return last;
@@ -159,7 +154,7 @@ async function enrichWebsite(website) {
   const cached = cacheGet(owned);
   if (cached) return cached;
 
-  const home = await fetchText(owned, CONFIG.FETCH_TIMEOUT);
+  const home = await fetchText(owned, crawlConfig().homepage_timeout_ms);
   const status = classifyStatus(home);
   if (status === "unreachable" || !pageReadable(home)) {
     const failed = emptyChecked({
@@ -174,8 +169,8 @@ async function enrichWebsite(website) {
   const base = home.finalUrl || owned;
   const pages = [LeadEmail.extractFromHtml(home.text || "")];
   const links = LeadEmail.selectSubpages(base, home.text || "");
-  const subpages = await mapPool(links, CONFIG.MAX_CONCURRENT_PAGES, async function (link) {
-    const fetched = await fetchText(link, CONFIG.SUBPAGE_TIMEOUT);
+  const subpages = await mapPool(links, crawlConfig().max_concurrent_pages, async function (link) {
+    const fetched = await fetchText(link, crawlConfig().subpage_timeout_ms);
     if (!fetched.text || !fetched.status || fetched.status >= 500 || fetched.status === 404 || fetched.status === 410) {
       return null;
     }

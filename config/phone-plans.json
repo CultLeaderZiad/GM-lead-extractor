@@ -1,0 +1,156 @@
+{
+  "countries": {
+    "AE": {
+      "calling": "971",
+      "label": "UAE",
+      "trunk": "0",
+      "types": [
+        {"type": "mobile", "lengths": [9], "prefixes": ["5"]},
+        {"type": "toll_free", "lengths": [8, 9, 10], "prefixes": ["800"]},
+        {"type": "unified", "lengths": [9], "prefixes": ["600"]},
+        {"type": "landline", "lengths": [8], "prefixes": ["2", "3", "4", "6", "7", "9"]}
+      ]
+    },
+    "SA": {
+      "calling": "966",
+      "label": "Saudi Arabia",
+      "trunk": "0",
+      "types": [
+        {"type": "toll_free", "lengths": [10], "prefixes": ["800"]},
+        {"type": "unified", "lengths": [9, 10], "prefixes": ["920"]},
+        {"type": "mobile", "lengths": [9], "prefixes": ["5"]},
+        {"type": "landline", "lengths": [9], "prefixes": ["11", "12", "13", "14", "16", "17"]}
+      ]
+    },
+    "KW": {
+      "calling": "965",
+      "label": "Kuwait",
+      "trunk": "",
+      "types": [
+        {"type": "mobile", "lengths": [8], "prefixes": ["4", "5", "6", "9"]},
+        {"type": "landline", "lengths": [8], "prefixes": ["2"]}
+      ]
+    },
+    "QA": {
+      "calling": "974",
+      "label": "Qatar",
+      "trunk": "",
+      "types": [
+        {"type": "mobile", "lengths": [8], "prefixes": ["3", "5", "6", "7"]},
+        {"type": "landline", "lengths": [8], "prefixes": ["4"]}
+      ]
+    },
+    "BH": {
+      "calling": "973",
+      "label": "Bahrain",
+      "trunk": "",
+      "types": [
+        {"type": "mobile", "lengths": [8], "prefixes": ["3", "6"]},
+        {"type": "landline", "lengths": [8], "prefixes": ["1"]}
+      ]
+    },
+    "OM": {
+      "calling": "968",
+      "label": "Oman",
+      "trunk": "",
+      "types": [
+        {"type": "mobile", "lengths": [8], "prefixes": ["7", "9"]},
+        {"type": "landline", "lengths": [8], "prefixes": ["2"]}
+      ]
+    },
+    "EG": {
+      "calling": "20",
+      "label": "Egypt",
+      "trunk": "0",
+      "types": [
+        {"type": "mobile", "lengths": [10], "prefixes": ["10", "11", "12", "15"]},
+        {"type": "landline", "lengths": [9], "prefixes": ["2"]},
+        {"type": "landline", "lengths": [8, 9], "prefixes": ["3", "4", "5", "6", "7", "8", "9"]}
+      ]
+    },
+    "GB": {
+      "calling": "44",
+      "label": "United Kingdom",
+      "trunk": "0",
+      "types": [
+        {"type": "mobile", "lengths": [10], "prefixes": ["7"]},
+        {"type": "toll_free", "lengths": [10], "prefixes": ["800", "808"]},
+        {"type": "landline", "lengths": [9, 10], "prefixes": ["1", "2", "3"]}
+      ]
+    },
+    "IE": {
+      "calling": "353",
+      "label": "Ireland",
+      "trunk": "0",
+      "types": [
+        {"type": "mobile", "lengths": [9], "prefixes": ["8"]},
+        {"type": "landline", "lengths": [7, 8, 9], "prefixes": ["1", "2", "4", "5", "6", "7", "9"]}
+      ]
+    },
+    "AU": {
+      "calling": "61",
+      "label": "Australia",
+      "trunk": "0",
+      "types": [
+        {"type": "mobile", "lengths": [9], "prefixes": ["4"]},
+        {"type": "landline", "lengths": [9], "prefixes": ["2", "3", "7", "8"]}
+      ]
+    },
+    "DE": {
+      "calling": "49",
+      "label": "Germany",
+      "trunk": "0",
+      "types": [
+        {"type": "mobile", "lengths": [10, 11], "prefixes": ["15", "16", "17"]},
+        {"type": "landline", "lengths": [10, 11], "prefixes": ["2", "3", "4", "5", "6", "7", "8", "9"]}
+      ]
+    },
+    "FR": {
+      "calling": "33",
+      "label": "France",
+      "trunk": "0",
+      "types": [
+        {"type": "mobile", "lengths": [9], "prefixes": ["6", "7"]},
+        {"type": "landline", "lengths": [9], "prefixes": ["1", "2", "3", "4", "5"]}
+      ]
+    },
+    "ES": {
+      "calling": "34",
+      "label": "Spain",
+      "trunk": "",
+      "types": [
+        {"type": "mobile", "lengths": [9], "prefixes": ["6", "7"]},
+        {"type": "landline", "lengths": [9], "prefixes": ["8", "9"]}
+      ]
+    },
+    "IT": {
+      "calling": "39",
+      "label": "Italy",
+      "trunk": "",
+      "types": [
+        {"type": "mobile", "lengths": [9, 10], "prefixes": ["3"]},
+        {"type": "landline", "lengths": [6, 7, 8, 9, 10], "prefixes": ["0"]}
+      ]
+    },
+    "NL": {
+      "calling": "31",
+      "label": "Netherlands",
+      "trunk": "0",
+      "types": [
+        {"type": "mobile", "lengths": [9], "prefixes": ["6"]},
+        {"type": "landline", "lengths": [9], "prefixes": ["1", "2", "3", "4", "5", "7"]}
+      ]
+    }
+  },
+  "nanp": {
+    "calling": "1",
+    "national_length": 10,
+    "npa_pattern": "^[2-9]",
+    "nxx_pattern": "^[2-9]",
+    "labels": {
+      "US": "United States",
+      "CA": "Canada",
+      "NANP": "US/CA"
+    }
+  }
+}

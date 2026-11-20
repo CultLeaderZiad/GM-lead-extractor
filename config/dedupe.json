@@ -1,0 +1,15 @@
+{
+  "name_jaccard": 0.72,
+  "name_distance_m": 400,
+  "branch_distance_m": 400,
+  "collapse_branches": true,
+  "min_phone_digits": 8,
+  "multi_suffixes": ["co.uk", "com.au", "com.sa", "co.ae", "com.eg", "com.kw", "com.qa", "com.bh", "com.om", "co.za"],
+  "stopwords": ["llc", "ltd", "limited", "co", "company", "inc", "corp", "est", "the", "and", "for", "of", "مؤسسة", "مؤسسه", "شركة", "شركه", "للتجارة", "التجارية"],
+  "transliteration": [
+    ["key", "كي"],
+    ["car", "سيارات"],
+    ["rental", "تاجير"],
+    ["rental", "تأجير"]
+  ]
+}

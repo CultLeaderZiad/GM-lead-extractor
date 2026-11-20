@@ -1,5 +1,18 @@
 # Local Lead Extractor
 
+Version 2.1 keeps the Gulf phone, email, and scoring work and adds the pieces that were still failing in real map searches.
+
+- Duplicate businesses are merged, including across searches. The same place id, phone (even a toll-free number that did not parse), website domain, or a close name match becomes one row. Fields are combined. A separate branch farther away stays separate unless branch collapse is on.
+- Saudi `800` numbers are toll-free and `920` numbers are unified. UAE `600` is unified and UAE `800` is toll-free. A number that does not match the hinted country is not rewritten into that country. UK, Australia, and other plans in `config/phone-plans.json` cover local formats when the search names that country.
+- The country column uses the phone when it parsed, otherwise the address, otherwise the search location. An empty cell has a reason in the tooltip and in the CSV `Missing reason` column.
+- Niches live in `data/niches.json` (about 2,200, hot group first, the original 58 search terms included, agency groups kept). The dashboard searches them in English or Arabic. Custom niches and the other rules are edited in Settings and stored on this computer.
+- Done can run one pass: place pages, then each business's own website, with a checkpoint after every row. The loop stays in the listings tab, so a sleeping service worker does not drop it.
+- Weak points name one best angle (Speed-to-Lead, No-Show Shield, follow-up/reviews, deal follow-up). No prices.
+
+`node test/run.js` covers phones, dedupe, niches, and config.
+
+# Local Lead Extractor
+
 Collect businesses from a Google Maps search, then read public contact details from each business's own website. Listings stay in this browser. The extension does not send them to an analytics service or a lead server.
 
 ## Install

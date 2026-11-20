@@ -1,3 +1,4 @@
+require("../lib/config.js");
 const phone = require("../lib/phone.js");
 
 function nationalDigits(result) {
@@ -68,8 +69,8 @@ module.exports = function (harness) {
   });
 
   test("generic international and NANP numbers stay intact", function () {
-    check("+44 20 7946 0958", {}, { e164: "+442079460958", type: "", country: "GB", label: "United Kingdom" });
-    check("+33 1 42 68 53 00", {}, { e164: "+33142685300", type: "", country: "FR", label: "France" });
+    check("+44 20 7946 0958", {}, { e164: "+442079460958", type: "landline", country: "GB", label: "United Kingdom" });
+    check("+33 1 42 68 53 00", {}, { e164: "+33142685300", type: "landline", country: "FR", label: "France" });
     check("+1 (415) 555-0134", {}, { e164: "+14155550134", type: "", country: "NANP", label: "US/CA" });
     check("4155550134", { searchText: "Austin, TX" }, { e164: "+14155550134", type: "", country: "US", label: "United States" });
     check("2015550123", {}, { e164: "+12015550123", type: "", country: "NANP", label: "US/CA" });
@@ -114,5 +115,20 @@ module.exports = function (harness) {
     const fromSearch = phone.normalizePhone("0501234567", { searchText: "clinics in Abu Dhabi" });
     assert.strictEqual(fromSearch.e164, "+971501234567");
     assert.strictEqual(fromSearch.type, "mobile");
+  });
+
+  test("Saudi 800 and 920 and UAE 600 are typed and not invented", function () {
+    check("+966 800 124 4444", { searchText: "Jeddah" }, { e164: "+9668001244444", type: "toll_free", country: "SA", label: "Saudi Arabia" });
+    check("8001244444", { countryHint: "SA" }, { e164: "+9668001244444", type: "toll_free", country: "SA", label: "Saudi Arabia" });
+    check("+966920012345", {}, { e164: "+966920012345", type: "unified", country: "SA", label: "Saudi Arabia" });
+    check("600522222", { searchText: "Jeddah" }, { e164: "+971600522222", type: "unified", country: "AE", label: "UAE" });
+    const incomplete = phone.normalizePhone("800123456", { countryHint: "SA" });
+    assert.notStrictEqual(incomplete.e164, "+966800123456");
+    check("020 7946 0958", { searchText: "London" }, { e164: "+442079460958", type: "landline", country: "GB", label: "United Kingdom" });
+    check("0800 488 0683", { searchText: "London" }, { e164: "+448004880683", type: "toll_free", country: "GB", label: "United Kingdom" });
+    check("0412 345 678", { searchText: "Sydney" }, { e164: "+61412345678", type: "mobile", country: "AU", label: "Australia" });
+    const country = phone.resolveCountry({ country_hint: "SA", search_text: "car rental in Jeddah", phone_e164: "" });
+    assert.strictEqual(country.code, "SA");
+    assert.strictEqual(country.source, "search");
   });
 };

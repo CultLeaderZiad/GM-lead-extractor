@@ -1,3 +1,4 @@
+require("../lib/config.js");
 require("../lib/site.js");
 const scoring = require("../lib/scoring.js");
 

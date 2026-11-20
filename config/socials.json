@@ -1,0 +1,14 @@
+{
+  "hosts": {
+    "linkedin": ["linkedin.com"],
+    "instagram": ["instagram.com"],
+    "facebook": ["facebook.com", "fb.com"],
+    "whatsapp": ["wa.me", "whatsapp.com"],
+    "tiktok": ["tiktok.com"],
+    "snapchat": ["snapchat.com"],
+    "x": ["x.com", "twitter.com"],
+    "youtube": ["youtube.com"]
+  },
+  "link_in_bio": ["linktr.ee", "linktree.com", "bio.link", "beacons.ai", "taplink.cc"],
+  "skip_path": ["sharer", "share", "dialog", "plugins", "intent"]
+}

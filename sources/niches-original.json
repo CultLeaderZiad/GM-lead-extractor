@@ -1,0 +1,268 @@
+{
+  "source": "popup.html <select id=\"niche\"> on main (commit tree 565d0a8); group labels had emoji prefixes stripped (mis-encoded as mojibake in the file)",
+  "count": 58,
+  "groups": [
+    {
+      "group": "Emergency & High-Urgency Services",
+      "niches": [
+        {
+          "value": "water damage restoration",
+          "label": "Water Damage Restoration"
+        },
+        {
+          "value": "mold remediation",
+          "label": "Mold Remediation"
+        },
+        {
+          "value": "fire damage restoration",
+          "label": "Fire Damage Restoration"
+        },
+        {
+          "value": "basement waterproofing",
+          "label": "Basement Waterproofing"
+        },
+        {
+          "value": "foundation repair",
+          "label": "Foundation Repair"
+        },
+        {
+          "value": "emergency plumber",
+          "label": "Emergency Plumbing"
+        },
+        {
+          "value": "hvac repair",
+          "label": "HVAC Repair"
+        },
+        {
+          "value": "garage door repair",
+          "label": "Garage Door Repair"
+        },
+        {
+          "value": "locksmith",
+          "label": "Locksmith"
+        },
+        {
+          "value": "septic services",
+          "label": "Septic Services"
+        }
+      ]
+    },
+    {
+      "group": "High-Ticket Home Services",
+      "niches": [
+        {
+          "value": "roofing company",
+          "label": "Roofers"
+        },
+        {
+          "value": "kitchen remodeling",
+          "label": "Kitchen Remodelers"
+        },
+        {
+          "value": "bathroom remodeling",
+          "label": "Bathroom Remodelers"
+        },
+        {
+          "value": "general remodeling contractor",
+          "label": "General Remodelers (Residential)"
+        },
+        {
+          "value": "window installation",
+          "label": "Window & Door Installers"
+        },
+        {
+          "value": "siding contractor",
+          "label": "Siding Contractors"
+        },
+        {
+          "value": "concrete contractor",
+          "label": "Concrete Contractors"
+        },
+        {
+          "value": "fence installer",
+          "label": "Fence & Gate Installers"
+        },
+        {
+          "value": "tree service",
+          "label": "Tree Service / Tree Removal"
+        },
+        {
+          "value": "landscaping contractor",
+          "label": "Landscaping (Outdoor Living)"
+        },
+        {
+          "value": "gutter installation",
+          "label": "Gutter Installation & Cleaning"
+        },
+        {
+          "value": "pressure washing service",
+          "label": "Pressure Washing"
+        }
+      ]
+    },
+    {
+      "group": "Cash-Pay Medical (Elective)",
+      "niches": [
+        {
+          "value": "med spa",
+          "label": "Med Spas"
+        },
+        {
+          "value": "cosmetic dentist",
+          "label": "Cosmetic Dentists"
+        },
+        {
+          "value": "orthodontist",
+          "label": "Orthodontists"
+        },
+        {
+          "value": "laser hair removal",
+          "label": "Laser Hair Removal Clinics"
+        },
+        {
+          "value": "botox filler clinic",
+          "label": "Botox & Filler Clinics"
+        },
+        {
+          "value": "medical weight loss clinic",
+          "label": "Medical Weight Loss Clinics"
+        },
+        {
+          "value": "Skincare Studios",
+          "label": "Skincare Studios"
+        },
+        {
+          "value": "Beauty Salons",
+          "label": "Beauty Salons"
+        },
+        {
+          "value": "Chiropractors",
+          "label": "Chiropractors"
+        },
+        {
+          "value": "Dermatologists",
+          "label": "Dermatologists"
+        },
+        {
+          "value": "Massage Clinics",
+          "label": "Massage Clinics"
+        }
+      ]
+    },
+    {
+      "group": "Weddings & Events (High Ticket)",
+      "niches": [
+        {
+          "value": "wedding venue",
+          "label": "Wedding Venues"
+        },
+        {
+          "value": "wedding planner",
+          "label": "Wedding Planners"
+        },
+        {
+          "value": "bridal shop",
+          "label": "Bridal Shops"
+        },
+        {
+          "value": "wedding catering",
+          "label": "Wedding & Private Catering"
+        },
+        {
+          "value": "Event Planning Companies",
+          "label": "Event Planning Companies"
+        },
+        {
+          "value": "home remodeling",
+          "label": "Home Remodeling"
+        },
+        {
+          "value": "Interior Design Companies",
+          "label": "Interior Design Companies"
+        },
+        {
+          "value": "Luxury home renovation",
+          "label": "Luxury home renovation"
+        },
+        {
+          "value": "Roof Insulation",
+          "label": "Roof Insulation"
+        },
+        {
+          "value": "Villa Renovation",
+          "label": "Villa Renovation"
+        }
+      ]
+    },
+    {
+      "group": "Real Estate (Residential)",
+      "niches": [
+        {
+          "value": "real estate agent",
+          "label": "Real Estate Agents"
+        },
+        {
+          "value": "Property Developers",
+          "label": "Property Developers"
+        },
+        {
+          "value": "Travel Agencies",
+          "label": "Travel Agencies"
+        },
+        {
+          "value": "Flooring Installers",
+          "label": "Flooring Installers"
+        },
+        {
+          "value": "Hvac Companies",
+          "label": "Hvac Companies"
+        },
+        {
+          "value": "solar panel installation",
+          "label": "Solar Panel Installers"
+        },
+        {
+          "value": "Plumbers",
+          "label": "Plumbers"
+        }
+      ]
+    },
+    {
+      "group": "Education & Pets",
+      "niches": [
+        {
+          "value": "veterinary clinic",
+          "label": "Veterinarians"
+        },
+        {
+          "value": "private school",
+          "label": "Private Schools"
+        },
+        {
+          "value": "deck builder",
+          "label": "Deck & Patio Builders"
+        },
+        {
+          "value": "pool builder",
+          "label": "Pool Builders / Pool Services"
+        },
+        {
+          "value": "Luxury Car Rental",
+          "label": "Luxury Car Rental"
+        },
+        {
+          "value": "Luxury Car Dealerships",
+          "label": "Luxury Car Dealerships"
+        },
+        {
+          "value": "Car Detailing Studios (Premium)",
+          "label": "Car Detailing Studios (Premium)"
+        },
+        {
+          "value": "Auto Repair Shops",
+          "label": "Auto Repair Shops"
+        }
+      ]
+    }
+  ]
+}

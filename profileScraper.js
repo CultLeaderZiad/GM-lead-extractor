@@ -119,6 +119,30 @@ async function scrapeProfile() {
     ownerReplies = /response from the owner|response from the proprietor|رد من المالك|ردّ من المالك|رد من صاحب/i.test(blob);
   }
 
+  const socials = { linkedin: "", instagram: "", facebook: "", whatsapp: "", tiktok: "", snapchat: "", x: "", youtube: "" };
+  document.querySelectorAll("a[href]").forEach(function (node) {
+    const href = node.href || "";
+    if (!href || /google\.|gstatic/i.test(href)) return;
+    if (typeof LeadSite !== "undefined" && LeadSite.socialKindFromUrl) {
+      const kind = LeadSite.socialKindFromUrl(href);
+      if (kind && !socials[kind]) socials[kind] = href;
+    }
+  });
+  const body = document.body ? document.body.innerText : "";
+  const unclaimed = /claim this business|المطالبة بهذا النشاط|اطلب ملكية/i.test(body);
+  const plus = (body.match(/[23456789C][23456789CFGHJMPQRVWX]{7}\+[23456789CFGHJMPQRVWX]{2,3}/) || [])[0] || "";
+  let ownerName = "";
+  const reply = body.match(/response from the owner[^.\n]{0,120}/i) || body.match(/رد من المالك[^.\n]{0,120}/);
+  if (reply) {
+    const skip = /^(response|from|the|owner|reply)$/i;
+    const words = (reply[0].match(/\b[A-Z][a-z]+\b/g) || []).filter(function (word) { return !skip.test(word); });
+    if (words.length) ownerName = words.slice(0, 3).join(" ");
+  }
+  const ask = body.match(/ask for\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/);
+  if (!ownerName && ask) ownerName = ask[1];
+  const photoMatch = body.match(/(\d[\d,]*)\s+photos?/i);
+  const ref = location.href.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) || location.href.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+
   chrome.runtime.sendMessage({
     action: "profileDataExtracted",
     data: {
@@ -134,6 +158,13 @@ async function scrapeProfile() {
       bookingChecked: pageReady,
       ownerReplies: ownerReplies,
       reviewsChecked: reviewsChecked,
+      socials: socials,
+      unclaimed: unclaimed,
+      plusCode: plus,
+      ownerName: ownerName,
+      photoCount: photoMatch ? photoMatch[1].replace(/,/g, "") : "",
+      lat: ref ? Number(ref[1]) : null,
+      lng: ref ? Number(ref[2]) : null,
       url: window.location.href
     }
   });

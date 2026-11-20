@@ -4,243 +4,41 @@
   <meta charset="UTF-8">
   <title>Listings</title>
   <style>
-    :root {
-      --bg: #f3f5f8;
-      --card: #ffffff;
-      --ink: #1c2430;
-      --muted: #5c6778;
-      --line: #e1e6ee;
-      --accent: #1f4b6e;
-      --accent-ink: #ffffff;
-      --chip: #eef2f6;
-      --warn: #f4e4d0;
-      --warn-ink: #7a4510;
-    }
-
+    :root { --bg:#f3f5f8; --card:#fff; --ink:#1c2430; --muted:#5c6778; --line:#e1e6ee; --accent:#1f4b6e; }
     * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 14px/1.45 system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    .wrap {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 28px 24px 48px;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-
-    h1 {
-      margin: 0 0 6px;
-      font-size: 28px;
-      font-weight: 650;
-      letter-spacing: -0.03em;
-    }
-
-    header p {
-      margin: 0;
-      max-width: 640px;
-      color: var(--muted);
-    }
-
-    .ghost, button {
-      font: inherit;
-    }
-
-    .ghost {
-      border: 1px solid var(--line);
-      background: transparent;
-      color: var(--muted);
-      border-radius: 8px;
-      padding: 8px 12px;
-      cursor: pointer;
-    }
-
-    .ghost:hover { color: var(--ink); }
-
-    .search {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr auto;
-      gap: 12px;
-      align-items: end;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 16px;
-    }
-
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    select, input {
-      height: 40px;
-      border: 1px solid #cfd6e0;
-      border-radius: 8px;
-      padding: 0 10px;
-      background: #fff;
-      color: var(--ink);
-      font: inherit;
-    }
-
-    button.primary, .actions button {
-      height: 40px;
-      border: 0;
-      border-radius: 8px;
-      background: var(--accent);
-      color: var(--accent-ink);
-      padding: 0 16px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    button:disabled {
-      opacity: 0.55;
-      cursor: default;
-    }
-
-    #notice {
-      min-height: 0;
-    }
-
-    .notice {
-      margin-top: 14px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: #e7eef5;
-      color: #1d3d58;
-    }
-
-    .notice.warn { background: #f8efe3; color: #6d4b1f; }
-    .notice.bad { background: #f8e8e6; color: #7a2e28; }
-    .notice.good { background: #e7f2ea; color: #1e5b34; }
-
-    #progress { margin-top: 14px; }
-    #progress-label { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
-    .bar {
-      height: 8px;
-      background: #e1e6ee;
-      border-radius: 99px;
-      overflow: hidden;
-    }
-    #progressBar {
-      width: 0;
-      height: 100%;
-      background: var(--accent);
-    }
-
-    .results { margin-top: 18px; }
-    .results-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-    .results-head h2 { margin: 0; font-size: 16px; }
-    .results-head p { margin: 0; color: var(--muted); font-size: 13px; }
-
-    .table-wrap {
-      overflow-x: auto;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-    }
-
-    table {
-      width: 100%;
-      min-width: 1180px;
-      border-collapse: collapse;
-    }
-
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--line);
-      vertical-align: top;
-      text-align: left;
-    }
-
-    th {
-      font-size: 11px;
-      letter-spacing: .04em;
-      text-transform: uppercase;
-      color: var(--muted);
-      background: #f8fafc;
-      position: sticky;
-      top: 0;
-    }
-
-    tr:last-child td { border-bottom: 0; }
-
-    .biz-name { font-weight: 650; }
-    .biz-meta, .quiet { color: var(--muted); font-size: 12px; }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-
-    .person { margin-bottom: 8px; }
-    .person:last-child { margin-bottom: 0; }
-    .person-name { font-weight: 600; }
-    .person-title, .person-email { font-size: 12px; color: var(--muted); }
-
-    .tag, .chip {
-      display: inline-block;
-      margin: 0 4px 4px 0;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--chip);
-      color: #243040;
-      font-size: 12px;
-    }
-    .tag { background: var(--warn); color: var(--warn-ink); }
-
-    .score {
-      display: inline-block;
-      min-width: 36px;
-      text-align: center;
-      font-weight: 700;
-      border-radius: 8px;
-      padding: 4px 6px;
-      background: #eef2f6;
-    }
-    .score[data-band="mid"] { background: #e7eef5; }
-    .score[data-band="high"] { background: #f8efe3; color: #7a4510; }
-    .score[data-band="top"] { background: #f4e4d0; color: #7a4510; }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .empty {
-      background: var(--card);
-      border: 1px dashed #cfd6e0;
-      border-radius: 14px;
-      padding: 28px 16px;
-      text-align: center;
-      color: var(--muted);
-    }
-
-    @media (max-width: 800px) {
-      .search { grid-template-columns: 1fr; }
-      header { flex-direction: column; }
-    }
+    body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .wrap { max-width:1280px; margin:0 auto; padding:28px 24px 48px; }
+    header { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; }
+    h1 { margin:0 0 6px; font-size:28px; letter-spacing:-.03em; }
+    header p, .quiet { color:var(--muted); }
+    a { color:var(--accent); }
+    button, select, input { font:inherit; }
+    button { height:40px; border:0; border-radius:8px; background:var(--accent); color:#fff; padding:0 14px; cursor:pointer; font-weight:600; }
+    button.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); }
+    button:disabled { opacity:.55; }
+    .search, .filters, .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .search { display:grid; grid-template-columns:1.4fr .8fr .7fr auto; gap:12px; align-items:end; margin-top:16px; }
+    .filters { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    label { display:flex; flex-direction:column; gap:6px; color:var(--muted); font-size:12px; font-weight:600; }
+    input, select { height:40px; border:1px solid #cfd6e0; border-radius:8px; padding:0 10px; background:#fff; color:var(--ink); }
+    .picker { position:relative; }
+    .results-list { position:absolute; z-index:5; left:0; right:0; max-height:280px; overflow:auto; background:#fff; border:1px solid var(--line); border-radius:8px; margin-top:4px; }
+    .results-list button { display:block; width:100%; text-align:left; background:#fff; color:var(--ink); border:0; border-bottom:1px solid var(--line); border-radius:0; height:auto; padding:8px 10px; font-weight:500; }
+    .group-label { padding:6px 10px; font-size:11px; color:var(--muted); background:#f8fafc; }
+    .hot { color:#8a4b08; font-size:11px; }
+    #notice .notice { margin-top:12px; padding:10px 12px; border-radius:8px; background:#e7eef5; }
+    .bar { height:8px; background:#e1e6ee; border-radius:99px; overflow:hidden; margin-top:8px; }
+    #progressBar { height:100%; width:0; background:var(--accent); }
+    .table-wrap { overflow:auto; background:#fff; border:1px solid var(--line); border-radius:14px; margin-top:12px; }
+    table { width:100%; border-collapse:collapse; min-width:1100px; }
+    th, td { padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; font-size:13px; }
+    th { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); background:#f8fafc; position:sticky; top:0; }
+    .chip, .tag { display:inline-block; margin:0 4px 4px 0; padding:2px 7px; border-radius:999px; background:#eef2f6; font-size:12px; }
+    .tag { background:#f4e4d0; color:#7a4510; }
+    .score { font-weight:700; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .empty { padding:24px; text-align:center; color:var(--muted); }
+    @media (max-width:900px) { .search { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
@@ -250,76 +48,49 @@
         <h1>Listings</h1>
         <p>Search a map, collect the businesses on screen, then read public contact details from their own websites.</p>
       </div>
-      <button class="ghost" id="startOver" type="button">Reset</button>
+      <div>
+        <a href="settings.html">Settings</a>
+        <button class="ghost" id="startOver" type="button">Reset</button>
+      </div>
     </header>
-
     <form class="search" id="search-form">
-      <label>Category
-        <select id="niche">
-          <option value="">Select a category</option>
-          <optgroup label="Clinics and care">
-            <option value="dental clinic">Dental clinic</option>
-            <option value="medical center">Medical center</option>
-            <option value="dermatology clinic">Dermatology clinic</option>
-            <option value="pharmacy">Pharmacy</option>
-            <option value="veterinary clinic">Veterinary clinic</option>
-            <option value="physiotherapy clinic">Physiotherapy clinic</option>
-          </optgroup>
-          <optgroup label="Professional services">
-            <option value="law firm">Law firm</option>
-            <option value="accounting firm">Accounting firm</option>
-            <option value="insurance broker">Insurance broker</option>
-            <option value="recruitment agency">Recruitment agency</option>
-            <option value="it services company">IT services</option>
-            <option value="engineering consultancy">Engineering consultancy</option>
-            <option value="training center">Training center</option>
-            <option value="private school">Private school</option>
-          </optgroup>
-          <optgroup label="Property and construction">
-            <option value="real estate agency">Real estate agency</option>
-            <option value="property developer">Property developer</option>
-            <option value="construction company">Construction company</option>
-            <option value="interior design studio">Interior design studio</option>
-            <option value="architecture firm">Architecture firm</option>
-            <option value="facilities management company">Facilities management</option>
-            <option value="cleaning company">Cleaning company</option>
-          </optgroup>
-          <optgroup label="Hospitality and retail">
-            <option value="hotel">Hotel</option>
-            <option value="restaurant">Restaurant</option>
-            <option value="cafe">Cafe</option>
-            <option value="salon">Salon</option>
-            <option value="spa">Spa</option>
-            <option value="travel agency">Travel agency</option>
-            <option value="jewelry store">Jewelry store</option>
-            <option value="furniture store">Furniture store</option>
-          </optgroup>
-          <optgroup label="Trade and automotive">
-            <option value="trading company">Trading company</option>
-            <option value="logistics company">Logistics company</option>
-            <option value="car rental">Car rental</option>
-            <option value="auto repair">Auto repair</option>
-          </optgroup>
-        </select>
+      <label class="picker">Niche
+        <input id="niche-search" type="text" placeholder="Search in English or Arabic" autocomplete="off">
+        <div id="niche-results" class="results-list" hidden></div>
       </label>
       <label>Location
-        <input id="location" type="text" placeholder="Dubai, UAE" autocomplete="off">
+        <input id="location" type="text" placeholder="City, e.g. Jeddah" autocomplete="off">
       </label>
-      <button class="primary" id="search-btn" type="submit">Search</button>
+      <label>Search language
+        <select id="language">
+          <option value="en">English</option>
+          <option value="ar">Arabic</option>
+          <option value="both">English and Arabic</option>
+        </select>
+      </label>
+      <button type="submit">Search</button>
     </form>
-
+    <div class="filters">
+      <input id="filter-text" type="search" placeholder="Filter saved listings">
+      <select id="filter-type"><option value="">Any phone</option><option value="mobile">Mobile</option><option value="landline">Landline</option><option value="toll_free">Toll-free</option><option value="unified">Unified</option></select>
+      <select id="filter-extra"><option value="">All rows</option><option value="email">Has email</option><option value="whatsapp">Has WhatsApp</option><option value="new">New</option><option value="skip">Hidden skipped</option></select>
+      <button class="ghost" id="call-sheet" type="button">Call sheet</button>
+    </div>
     <div id="notice"></div>
     <div id="progress" hidden>
       <div id="progress-label"></div>
       <div class="bar"><div id="progressBar"></div></div>
     </div>
-    <section class="results" id="leadsSection" hidden></section>
+    <section id="leadsSection"></section>
   </div>
-
+  <script src="config/defaults.js"></script>
+  <script src="lib/config.js"></script>
   <script src="lib/phone.js"></script>
   <script src="lib/site.js"></script>
   <script src="lib/email.js"></script>
   <script src="lib/scoring.js"></script>
+  <script src="lib/dedupe.js"></script>
+  <script src="lib/reasons.js"></script>
   <script src="ui.js"></script>
 </body>
 </html>

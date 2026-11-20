@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Local Lead Extractor",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Collect business listings from Google Maps and public contact details from each business website.",
   "action": {
     "default_icon": {
@@ -25,9 +25,14 @@
         "https://www.google.com.qa/maps/search/*",
         "https://www.google.com.bh/maps/search/*",
         "https://www.google.com.om/maps/search/*",
-        "https://www.google.com.eg/maps/search/*"
+        "https://www.google.com.eg/maps/search/*",
+        "https://www.google.co.uk/maps/search/*",
+        "https://www.google.com.au/maps/search/*",
+        "https://www.google.ca/maps/search/*",
+        "https://www.google.de/maps/search/*",
+        "https://www.google.fr/maps/search/*"
       ],
-      "js": ["lib/phone.js", "lib/site.js", "maps.js"],
+      "js": ["config/defaults.js", "lib/config.js", "lib/phone.js", "lib/site.js", "lib/dedupe.js", "maps.js"],
       "run_at": "document_idle"
     },
     {
@@ -39,9 +44,14 @@
         "https://www.google.com.qa/maps/place/*",
         "https://www.google.com.bh/maps/place/*",
         "https://www.google.com.om/maps/place/*",
-        "https://www.google.com.eg/maps/place/*"
+        "https://www.google.com.eg/maps/place/*",
+        "https://www.google.co.uk/maps/place/*",
+        "https://www.google.com.au/maps/place/*",
+        "https://www.google.ca/maps/place/*",
+        "https://www.google.de/maps/place/*",
+        "https://www.google.fr/maps/place/*"
       ],
-      "js": ["lib/phone.js", "profileScraper.js"],
+      "js": ["config/defaults.js", "lib/config.js", "lib/phone.js", "lib/site.js", "profileScraper.js"],
       "run_at": "document_idle"
     }
   ],

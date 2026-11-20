@@ -1,3 +1,4 @@
+require("../lib/config.js");
 require("../lib/site.js");
 const email = require("../lib/email.js");
 
