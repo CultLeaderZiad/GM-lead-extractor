@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Lead Finder Tool â€“ Elite High-ROI Niches</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8f9fa;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .start-over {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 13px;
+      color: #666;
+      cursor: pointer;
+    }
+
+    .start-over:hover {
+      color: #000;
+      font-weight: bold;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    input, select {
+      font-size: 16px;
+      padding: 10px;
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    select {
+      background: white;
+      max-height: 240px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      background-color: #2c3e50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      margin: 6px 4px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    button:hover {
+      background-color: #34495e;
+    }
+
+    .leads-section {
+      margin-top: 30px;
+      display: none;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+      border: 1px solid #ddd;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      table-layout: fixed;
+    }
+
+    th, td {
+      padding: 10px;
+      border: 1px solid #eee;
+      text-align: left;
+      font-size: 14px;
+      word-break: break-word;
+    }
+
+    thead {
+      background-color: #f1f1f1;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    #leadsSection th:nth-child(1) { width: 36%; }
+    #leadsSection th:nth-child(2) { width: 8%; }
+    #leadsSection th:nth-child(3) { width: 22%; }
+    #leadsSection th:nth-child(4) { width: 16%; }
+    #leadsSection th:nth-child(5) { width: 18%; }
+
+    #leadActions {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    #progressContainer {
+      display: none;
+      width: 100%;
+      max-width: 500px;
+      height: 20px;
+      margin: 16px auto;
+      background: #e0e0e0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    #progressBar {
+      width: 0%;
+      height: 100%;
+      background: #4caf50;
+      transition: width 0.3s ease;
+    }
+
+    .niche-hint {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="start-over" id="startOver">ðŸ”„ START OVER</div>
+
+  <h1>LEAD FINDER TOOL</h1>
+
+  <div class="input-group">
+    <div class="niche-hint">ðŸŽ¯ Elite Google Maps Niches (High-Ticket Â· High Intent)</div>
+
+    <select id="niche">
+
+      <!-- ðŸš¨ EMERGENCY & HIGH-URGENCY SERVICES -->
+      <optgroup label="ðŸš¨ Emergency & High-Urgency Services">
+        <option value="water damage restoration">Water Damage Restoration</option>
+        <option value="mold remediation">Mold Remediation</option>
+        <option value="fire damage restoration">Fire Damage Restoration</option>
+        <option value="basement waterproofing">Basement Waterproofing</option>
+        <option value="foundation repair">Foundation Repair</option>
+        <option value="emergency plumber">Emergency Plumbing</option>
+        <option value="hvac repair">HVAC Repair</option>
+        <option value="garage door repair">Garage Door Repair</option>
+        <option value="locksmith">Locksmith</option>
+        <option value="septic services">Septic Services</option>
+      </optgroup>
+
+      <!-- ðŸ  HIGH-TICKET HOME SERVICES -->
+      <optgroup label="ðŸ  High-Ticket Home Services">
+        <option value="roofing company">Roofers</option>
+        <option value="kitchen remodeling">Kitchen Remodelers</option>
+        <option value="bathroom remodeling">Bathroom Remodelers</option>
+        <option value="general remodeling contractor">General Remodelers (Residential)</option>
+        <option value="window installation">Window & Door Installers</option>
+        <option value="siding contractor">Siding Contractors</option>
+        <option value="concrete contractor">Concrete Contractors</option>
+        <option value="fence installer">Fence & Gate Installers</option>
+        <option value="tree service">Tree Service / Tree Removal</option>
+        <option value="landscaping contractor">Landscaping (Outdoor Living)</option>
+        <option value="gutter installation">Gutter Installation & Cleaning</option>
+        <option value="pressure washing service">Pressure Washing</option>
+      </optgroup>
+
+      <!-- ðŸ¥ CASH-PAY MEDICAL (ELECTIVE) -->
+      <optgroup label="ðŸ¥ Cash-Pay Medical (Elective)">
+        <option value="med spa">Med Spas</option>
+        <option value="cosmetic dentist">Cosmetic Dentists</option>
+        <option value="orthodontist">Orthodontists</option>
+        <option value="laser hair removal">Laser Hair Removal Clinics</option>
+        <option value="botox filler clinic">Botox & Filler Clinics</option>
+        <option value="medical weight loss clinic">Medical Weight Loss Clinics</option>
+        <option value="Skincare Studios">Skincare Studios</option>
+        <option value="Beauty Salons">Beauty Salons</option>
+        <option value="Chiropractors">Chiropractors</option>
+        <option value="Dermatologists">Dermatologists</option>
+        <option value="Massage Clinics">Massage Clinics</option>
+
+      </optgroup>
+
+      <!-- ðŸ’ WEDDINGS & EVENTS (HIGH TICKET) -->
+      <optgroup label="ðŸ’ Weddings & Events (High Ticket)">
+        <option value="wedding venue">Wedding Venues</option>
+        <option value="wedding planner">Wedding Planners</option>
+        <option value="bridal shop">Bridal Shops</option>
+        <option value="wedding catering">Wedding & Private Catering</option>
+        <option value="Event Planning Companies">Event Planning Companies</option>
+        <option value="home remodeling">Home Remodeling</option>
+        <option value="Interior Design Companies">Interior Design Companies</option>
+        <option value="Luxury home renovation">Luxury home renovation</option>
+        <option value="Roof Insulation">Roof Insulation</option>
+        <option value="Villa Renovation">Villa Renovation</option>
+
+      </optgroup>
+
+      <!-- ðŸ¡ REAL ESTATE (RESIDENTIAL ONLY) -->
+      <optgroup label="ðŸ¡ Real Estate (Residential)">
+        <option value="real estate agent">Real Estate Agents</option>
+        <option value="Property Developers">Property Developers</option>
+        <option value="Travel Agencies">Travel Agencies</option>
+        <option value="Flooring Installers">Flooring Installers</option>
+        <option value="Hvac Companies">Hvac Companies</option>
+        <option value="solar panel installation">Solar Panel Installers</option>
+        <option value="Plumbers">Plumbers</option>
+
+
+      </optgroup>
+
+      <!-- ðŸ¾ EDUCATION & PETS (OPTIONAL BUT SOLID) -->
+      <optgroup label="ðŸ¾ Education & Pets">
+        <option value="veterinary clinic">Veterinarians</option>
+        <option value="private school">Private Schools</option>
+        <option value="deck builder">Deck & Patio Builders</option>
+        <option value="pool builder">Pool Builders / Pool Services</option>
+        <option value="Luxury Car Rental">Luxury Car Rental</option>
+        <option value="Luxury Car Dealerships">Luxury Car Dealerships</option>
+        <option value="Car Detailing Studios (Premium)">Car Detailing Studios (Premium)</option>
+        <option value="Auto Repair Shops">Auto Repair Shops</option>
+
+        
+      </optgroup>
+
+    </select>
+
+    <input type="text" id="location" placeholder="City â€“ e.g. Austin, TX">
+  </div>
+
+  <button id="search-btn">SEARCH</button>
+
+  <div class="leads-section" id="leadsSection">
+    <h2>CURRENT LEADS</h2>
+    <table id="leadsTable">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Profile</th>
+          <th>Website</th>
+          <th>Phone</th>
+          <th>Email</th>
+        </tr>
+      </thead>
+      <tbody id="leadsTableTBody"></tbody>
+    </table>
+
+    <div id="leadActions">
+      <button id="enrichMissingLeads">Fill Missing Info</button>
+      <button id="add-emails-btn">Add Emails</button>
+      <button id="downloadCsvBtn">Download CSV</button>
+    </div>
+  </div>
+
+  <div id="progressContainer">
+    <div id="progressBar"></div>
+  </div>
+
+  <script src="ui.js"></script>
+</body>
+</html>
