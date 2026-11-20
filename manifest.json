@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Local Lead Extractor",
-  "version": "1.0",
-  "description": "Scrape local business listings from Google Maps and extract emails.",
+  "version": "2.0.0",
+  "description": "Collect business listings from Google Maps and public contact details from each business website.",
   "action": {
     "default_icon": {
       "16": "icon128.png",
@@ -13,22 +13,35 @@
   "background": {
     "service_worker": "background.js"
   },
-  "permissions": [
-    "tabs",
-    "storage",
-    "scripting",
-    "notifications"
-  ],
+  "permissions": ["tabs", "storage", "scripting"],
   "host_permissions": ["<all_urls>"],
   "content_scripts": [
     {
-      "matches": ["https://www.google.com/maps/search/*"],
-      "js": ["maps.js"],
+      "matches": [
+        "https://www.google.com/maps/search/*",
+        "https://www.google.ae/maps/search/*",
+        "https://www.google.com.sa/maps/search/*",
+        "https://www.google.com.kw/maps/search/*",
+        "https://www.google.com.qa/maps/search/*",
+        "https://www.google.com.bh/maps/search/*",
+        "https://www.google.com.om/maps/search/*",
+        "https://www.google.com.eg/maps/search/*"
+      ],
+      "js": ["lib/phone.js", "lib/site.js", "maps.js"],
       "run_at": "document_idle"
     },
     {
-      "matches": ["https://www.google.com/maps/place/*"],
-      "js": ["profileScraper.js"],
+      "matches": [
+        "https://www.google.com/maps/place/*",
+        "https://www.google.ae/maps/place/*",
+        "https://www.google.com.sa/maps/place/*",
+        "https://www.google.com.kw/maps/place/*",
+        "https://www.google.com.qa/maps/place/*",
+        "https://www.google.com.bh/maps/place/*",
+        "https://www.google.com.om/maps/place/*",
+        "https://www.google.com.eg/maps/place/*"
+      ],
+      "js": ["lib/phone.js", "profileScraper.js"],
       "run_at": "document_idle"
     }
   ],

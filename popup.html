@@ -2,284 +2,324 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Lead Finder Tool â€“ Elite High-ROI Niches</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <title>Listings</title>
   <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --ink: #1c2430;
+      --muted: #5c6778;
+      --line: #e1e6ee;
+      --accent: #1f4b6e;
+      --accent-ink: #ffffff;
+      --chip: #eef2f6;
+      --warn: #f4e4d0;
+      --warn-ink: #7a4510;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f8f9fa;
       margin: 0;
-      padding: 20px;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.45 system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+
+    header {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .start-over {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      font-size: 13px;
-      color: #666;
-      cursor: pointer;
-    }
-
-    .start-over:hover {
-      color: #000;
-      font-weight: bold;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
     }
 
     h1 {
-      font-size: 26px;
-      font-weight: 700;
-      margin-bottom: 24px;
+      margin: 0 0 6px;
+      font-size: 28px;
+      font-weight: 650;
+      letter-spacing: -0.03em;
     }
 
-    .input-group {
-      margin-bottom: 12px;
-      width: 100%;
-      max-width: 420px;
+    header p {
+      margin: 0;
+      max-width: 640px;
+      color: var(--muted);
     }
 
-    input, select {
-      font-size: 16px;
-      padding: 10px;
-      width: 100%;
-      box-sizing: border-box;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      margin-bottom: 12px;
+    .ghost, button {
+      font: inherit;
     }
 
-    select {
-      background: white;
-      max-height: 240px;
-    }
-
-    button {
-      padding: 10px 20px;
-      font-size: 14px;
-      font-weight: 600;
-      background-color: #2c3e50;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      margin: 6px 4px;
+    .ghost {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px 12px;
       cursor: pointer;
-      transition: background-color 0.2s ease;
     }
 
-    button:hover {
-      background-color: #34495e;
+    .ghost:hover { color: var(--ink); }
+
+    .search {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
     }
 
-    .leads-section {
-      margin-top: 30px;
-      display: none;
-      width: 100%;
-      max-width: 900px;
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
     }
 
-    h2 {
-      text-align: center;
-      margin-bottom: 16px;
+    select, input {
+      height: 40px;
+      border: 1px solid #cfd6e0;
+      border-radius: 8px;
+      padding: 0 10px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    button.primary, .actions button {
+      height: 40px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 0 16px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    #notice {
+      min-height: 0;
+    }
+
+    .notice {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #e7eef5;
+      color: #1d3d58;
+    }
+
+    .notice.warn { background: #f8efe3; color: #6d4b1f; }
+    .notice.bad { background: #f8e8e6; color: #7a2e28; }
+    .notice.good { background: #e7f2ea; color: #1e5b34; }
+
+    #progress { margin-top: 14px; }
+    #progress-label { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+    .bar {
+      height: 8px;
+      background: #e1e6ee;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    #progressBar {
+      width: 0;
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .results { margin-top: 18px; }
+    .results-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .results-head h2 { margin: 0; font-size: 16px; }
+    .results-head p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
     }
 
     table {
       width: 100%;
+      min-width: 1180px;
       border-collapse: collapse;
-      background-color: white;
-      border: 1px solid #ddd;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-      table-layout: fixed;
     }
 
     th, td {
-      padding: 10px;
-      border: 1px solid #eee;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
       text-align: left;
-      font-size: 14px;
-      word-break: break-word;
     }
 
-    thead {
-      background-color: #f1f1f1;
+    th {
+      font-size: 11px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: #f8fafc;
+      position: sticky;
+      top: 0;
     }
 
-    tbody tr:nth-child(even) {
-      background-color: #f9f9f9;
-    }
+    tr:last-child td { border-bottom: 0; }
 
-    #leadsSection th:nth-child(1) { width: 36%; }
-    #leadsSection th:nth-child(2) { width: 8%; }
-    #leadsSection th:nth-child(3) { width: 22%; }
-    #leadsSection th:nth-child(4) { width: 16%; }
-    #leadsSection th:nth-child(5) { width: 18%; }
+    .biz-name { font-weight: 650; }
+    .biz-meta, .quiet { color: var(--muted); font-size: 12px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
 
-    #leadActions {
-      text-align: center;
-      margin-top: 20px;
-    }
+    .person { margin-bottom: 8px; }
+    .person:last-child { margin-bottom: 0; }
+    .person-name { font-weight: 600; }
+    .person-title, .person-email { font-size: 12px; color: var(--muted); }
 
-    #progressContainer {
-      display: none;
-      width: 100%;
-      max-width: 500px;
-      height: 20px;
-      margin: 16px auto;
-      background: #e0e0e0;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    #progressBar {
-      width: 0%;
-      height: 100%;
-      background: #4caf50;
-      transition: width 0.3s ease;
-    }
-
-    .niche-hint {
+    .tag, .chip {
+      display: inline-block;
+      margin: 0 4px 4px 0;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: #243040;
       font-size: 12px;
-      color: #666;
-      margin-bottom: 10px;
+    }
+    .tag { background: var(--warn); color: var(--warn-ink); }
+
+    .score {
+      display: inline-block;
+      min-width: 36px;
       text-align: center;
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 4px 6px;
+      background: #eef2f6;
+    }
+    .score[data-band="mid"] { background: #e7eef5; }
+    .score[data-band="high"] { background: #f8efe3; color: #7a4510; }
+    .score[data-band="top"] { background: #f4e4d0; color: #7a4510; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .empty {
+      background: var(--card);
+      border: 1px dashed #cfd6e0;
+      border-radius: 14px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    @media (max-width: 800px) {
+      .search { grid-template-columns: 1fr; }
+      header { flex-direction: column; }
     }
   </style>
 </head>
-
 <body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Listings</h1>
+        <p>Search a map, collect the businesses on screen, then read public contact details from their own websites.</p>
+      </div>
+      <button class="ghost" id="startOver" type="button">Reset</button>
+    </header>
 
-  <div class="start-over" id="startOver">ðŸ”„ START OVER</div>
+    <form class="search" id="search-form">
+      <label>Category
+        <select id="niche">
+          <option value="">Select a category</option>
+          <optgroup label="Clinics and care">
+            <option value="dental clinic">Dental clinic</option>
+            <option value="medical center">Medical center</option>
+            <option value="dermatology clinic">Dermatology clinic</option>
+            <option value="pharmacy">Pharmacy</option>
+            <option value="veterinary clinic">Veterinary clinic</option>
+            <option value="physiotherapy clinic">Physiotherapy clinic</option>
+          </optgroup>
+          <optgroup label="Professional services">
+            <option value="law firm">Law firm</option>
+            <option value="accounting firm">Accounting firm</option>
+            <option value="insurance broker">Insurance broker</option>
+            <option value="recruitment agency">Recruitment agency</option>
+            <option value="it services company">IT services</option>
+            <option value="engineering consultancy">Engineering consultancy</option>
+            <option value="training center">Training center</option>
+            <option value="private school">Private school</option>
+          </optgroup>
+          <optgroup label="Property and construction">
+            <option value="real estate agency">Real estate agency</option>
+            <option value="property developer">Property developer</option>
+            <option value="construction company">Construction company</option>
+            <option value="interior design studio">Interior design studio</option>
+            <option value="architecture firm">Architecture firm</option>
+            <option value="facilities management company">Facilities management</option>
+            <option value="cleaning company">Cleaning company</option>
+          </optgroup>
+          <optgroup label="Hospitality and retail">
+            <option value="hotel">Hotel</option>
+            <option value="restaurant">Restaurant</option>
+            <option value="cafe">Cafe</option>
+            <option value="salon">Salon</option>
+            <option value="spa">Spa</option>
+            <option value="travel agency">Travel agency</option>
+            <option value="jewelry store">Jewelry store</option>
+            <option value="furniture store">Furniture store</option>
+          </optgroup>
+          <optgroup label="Trade and automotive">
+            <option value="trading company">Trading company</option>
+            <option value="logistics company">Logistics company</option>
+            <option value="car rental">Car rental</option>
+            <option value="auto repair">Auto repair</option>
+          </optgroup>
+        </select>
+      </label>
+      <label>Location
+        <input id="location" type="text" placeholder="Dubai, UAE" autocomplete="off">
+      </label>
+      <button class="primary" id="search-btn" type="submit">Search</button>
+    </form>
 
-  <h1>LEAD FINDER TOOL</h1>
-
-  <div class="input-group">
-    <div class="niche-hint">ðŸŽ¯ Elite Google Maps Niches (High-Ticket Â· High Intent)</div>
-
-    <select id="niche">
-
-      <!-- ðŸš¨ EMERGENCY & HIGH-URGENCY SERVICES -->
-      <optgroup label="ðŸš¨ Emergency & High-Urgency Services">
-        <option value="water damage restoration">Water Damage Restoration</option>
-        <option value="mold remediation">Mold Remediation</option>
-        <option value="fire damage restoration">Fire Damage Restoration</option>
-        <option value="basement waterproofing">Basement Waterproofing</option>
-        <option value="foundation repair">Foundation Repair</option>
-        <option value="emergency plumber">Emergency Plumbing</option>
-        <option value="hvac repair">HVAC Repair</option>
-        <option value="garage door repair">Garage Door Repair</option>
-        <option value="locksmith">Locksmith</option>
-        <option value="septic services">Septic Services</option>
-      </optgroup>
-
-      <!-- ðŸ  HIGH-TICKET HOME SERVICES -->
-      <optgroup label="ðŸ  High-Ticket Home Services">
-        <option value="roofing company">Roofers</option>
-        <option value="kitchen remodeling">Kitchen Remodelers</option>
-        <option value="bathroom remodeling">Bathroom Remodelers</option>
-        <option value="general remodeling contractor">General Remodelers (Residential)</option>
-        <option value="window installation">Window & Door Installers</option>
-        <option value="siding contractor">Siding Contractors</option>
-        <option value="concrete contractor">Concrete Contractors</option>
-        <option value="fence installer">Fence & Gate Installers</option>
-        <option value="tree service">Tree Service / Tree Removal</option>
-        <option value="landscaping contractor">Landscaping (Outdoor Living)</option>
-        <option value="gutter installation">Gutter Installation & Cleaning</option>
-        <option value="pressure washing service">Pressure Washing</option>
-      </optgroup>
-
-      <!-- ðŸ¥ CASH-PAY MEDICAL (ELECTIVE) -->
-      <optgroup label="ðŸ¥ Cash-Pay Medical (Elective)">
-        <option value="med spa">Med Spas</option>
-        <option value="cosmetic dentist">Cosmetic Dentists</option>
-        <option value="orthodontist">Orthodontists</option>
-        <option value="laser hair removal">Laser Hair Removal Clinics</option>
-        <option value="botox filler clinic">Botox & Filler Clinics</option>
-        <option value="medical weight loss clinic">Medical Weight Loss Clinics</option>
-        <option value="Skincare Studios">Skincare Studios</option>
-        <option value="Beauty Salons">Beauty Salons</option>
-        <option value="Chiropractors">Chiropractors</option>
-        <option value="Dermatologists">Dermatologists</option>
-        <option value="Massage Clinics">Massage Clinics</option>
-
-      </optgroup>
-
-      <!-- ðŸ’ WEDDINGS & EVENTS (HIGH TICKET) -->
-      <optgroup label="ðŸ’ Weddings & Events (High Ticket)">
-        <option value="wedding venue">Wedding Venues</option>
-        <option value="wedding planner">Wedding Planners</option>
-        <option value="bridal shop">Bridal Shops</option>
-        <option value="wedding catering">Wedding & Private Catering</option>
-        <option value="Event Planning Companies">Event Planning Companies</option>
-        <option value="home remodeling">Home Remodeling</option>
-        <option value="Interior Design Companies">Interior Design Companies</option>
-        <option value="Luxury home renovation">Luxury home renovation</option>
-        <option value="Roof Insulation">Roof Insulation</option>
-        <option value="Villa Renovation">Villa Renovation</option>
-
-      </optgroup>
-
-      <!-- ðŸ¡ REAL ESTATE (RESIDENTIAL ONLY) -->
-      <optgroup label="ðŸ¡ Real Estate (Residential)">
-        <option value="real estate agent">Real Estate Agents</option>
-        <option value="Property Developers">Property Developers</option>
-        <option value="Travel Agencies">Travel Agencies</option>
-        <option value="Flooring Installers">Flooring Installers</option>
-        <option value="Hvac Companies">Hvac Companies</option>
-        <option value="solar panel installation">Solar Panel Installers</option>
-        <option value="Plumbers">Plumbers</option>
-
-
-      </optgroup>
-
-      <!-- ðŸ¾ EDUCATION & PETS (OPTIONAL BUT SOLID) -->
-      <optgroup label="ðŸ¾ Education & Pets">
-        <option value="veterinary clinic">Veterinarians</option>
-        <option value="private school">Private Schools</option>
-        <option value="deck builder">Deck & Patio Builders</option>
-        <option value="pool builder">Pool Builders / Pool Services</option>
-        <option value="Luxury Car Rental">Luxury Car Rental</option>
-        <option value="Luxury Car Dealerships">Luxury Car Dealerships</option>
-        <option value="Car Detailing Studios (Premium)">Car Detailing Studios (Premium)</option>
-        <option value="Auto Repair Shops">Auto Repair Shops</option>
-
-        
-      </optgroup>
-
-    </select>
-
-    <input type="text" id="location" placeholder="City â€“ e.g. Austin, TX">
-  </div>
-
-  <button id="search-btn">SEARCH</button>
-
-  <div class="leads-section" id="leadsSection">
-    <h2>CURRENT LEADS</h2>
-    <table id="leadsTable">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Profile</th>
-          <th>Website</th>
-          <th>Phone</th>
-          <th>Email</th>
-        </tr>
-      </thead>
-      <tbody id="leadsTableTBody"></tbody>
-    </table>
-
-    <div id="leadActions">
-      <button id="enrichMissingLeads">Fill Missing Info</button>
-      <button id="add-emails-btn">Add Emails</button>
-      <button id="downloadCsvBtn">Download CSV</button>
+    <div id="notice"></div>
+    <div id="progress" hidden>
+      <div id="progress-label"></div>
+      <div class="bar"><div id="progressBar"></div></div>
     </div>
+    <section class="results" id="leadsSection" hidden></section>
   </div>
 
-  <div id="progressContainer">
-    <div id="progressBar"></div>
-  </div>
-
+  <script src="lib/phone.js"></script>
+  <script src="lib/site.js"></script>
+  <script src="lib/email.js"></script>
+  <script src="lib/scoring.js"></script>
   <script src="ui.js"></script>
 </body>
 </html>
