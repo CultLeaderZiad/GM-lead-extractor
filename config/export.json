@@ -1,0 +1,12 @@
+{
+  "crm_headers": {
+    "Name": "company_name",
+    "Phone E.164": "phone",
+    "Country": "country",
+    "Website": "website",
+    "Person emails": "email",
+    "Role emails": "role_email",
+    "Primary gap": "custom_gap",
+    "Best angle": "custom_angle"
+  }
+}

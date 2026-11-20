@@ -1,575 +1,507 @@
-console.log("ui.js loaded - Enhanced v2.0");
+let paused = false;
+let running = false;
+let callSheet = false;
+let selectedNiche = null;
 
-let cancelled = false;
-let isEmailExtractionRunning = false;
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
 
-function updateProgress(current, total) {
-  const container = document.getElementById("progressContainer");
-  const bar = document.getElementById("progressBar");
-  
-  if (cancelled) {
-    container.style.display = "none";
-    bar.style.width = "0%";
-    isEmailExtractionRunning = false;
+function showNotice(message) {
+  const host = document.getElementById("notice");
+  host.replaceChildren();
+  if (message) host.appendChild(el("div", "notice", message));
+}
+
+function groups() {
+  const config = LeadConfig.get();
+  const disabled = new Set(config.disabled_niche_ids || []);
+  const list = config.niches.groups.map(function (group) {
+    return { id: group.id, label_en: group.label_en, label_ar: group.label_ar, niches: group.niches.filter(function (item) { return !disabled.has(item.id); }) };
+  }).filter(function (group) { return group.niches.length; });
+  if ((config.custom_niches || []).length) list.push({ id: "custom", label_en: "Custom", label_ar: "", niches: config.custom_niches });
+  return list;
+}
+
+function renderNicheResults(query) {
+  const host = document.getElementById("niche-results");
+  host.replaceChildren();
+  const needle = query.trim().toLowerCase();
+  if (!needle) { host.hidden = true; return; }
+  let shown = 0;
+  groups().forEach(function (group) {
+    const hits = group.niches.filter(function (item) {
+      const blob = [item.label_en, item.label_ar].concat(item.search_terms_en || [], item.search_terms_ar || []).join(" ").toLowerCase();
+      return blob.indexOf(needle) !== -1;
+    });
+    if (!hits.length || shown > 40) return;
+    host.appendChild(el("div", "group-label", group.label_en));
+    hits.slice(0, 8).forEach(function (item) {
+      shown += 1;
+      const button = el("button", "", "");
+      button.type = "button";
+      button.append(item.label_en);
+      if (item.hot) button.append(el("span", "hot", " hot"));
+      if (item.label_ar) button.append(el("span", "quiet", " " + item.label_ar));
+      button.onclick = function () {
+        selectedNiche = item;
+        document.getElementById("niche-search").value = item.label_en;
+        host.hidden = true;
+      };
+      host.appendChild(button);
+    });
+  });
+  host.hidden = shown === 0;
+}
+
+function searchTerms(niche, language) {
+  const en = (niche && niche.search_terms_en && niche.search_terms_en[0]) || document.getElementById("niche-search").value.trim();
+  const ar = (niche && niche.search_terms_ar && niche.search_terms_ar[0]) || "";
+  if (language === "ar") return [ar || en];
+  if (language === "both") return [en, ar].filter(Boolean).filter(function (term, index, list) { return list.indexOf(term) === index; });
+  return [en];
+}
+
+function typeLabel(value) {
+  return { mobile: "Mobile", landline: "Landline", toll_free: "Toll-free", unified: "Unified" }[value] || "";
+}
+
+function hasSocial(lead) {
+  const socials = lead.socials || {};
+  return Object.keys(socials).some(function (key) { return socials[key]; });
+}
+
+function prepare(lead) {
+  const norm = LeadPhone.normalizePhone(lead.phone_raw || lead.phone || "", {
+    countryHint: lead.country_hint || "",
+    address: lead.address || "",
+    searchText: lead.query || lead.search_text || ""
+  });
+  if (norm.e164) {
+    lead.phone_e164 = norm.e164;
+    lead.phone_type = norm.type || lead.phone_type || "";
+    lead.phone_country = norm.countryLabel || "";
+    lead.phone_country_code = norm.country || "";
+    lead.phone = norm.e164;
+  }
+  const country = LeadPhone.resolveCountry(lead);
+  if (country.label) {
+    lead.country = country.label;
+    lead.country_source = lead.phone_country_code ? "phone" : country.source;
+  }
+  const assessment = LeadScoring.computeAssessment(lead);
+  lead.primary_gap = assessment.primaryGap;
+  lead.offer_hint = assessment.offerHint;
+  lead.gap_evidence = assessment.weakPointsText;
+  lead.gap_page_url = (lead.final_url || lead.website || lead.profile || "").replace(/^-$/, "");
+  lead.missing = LeadReasons.explain(lead);
+  return { lead: lead, assessment: assessment };
+}
+
+function benchmarks(leads) {
+  const counts = leads.map(function (lead) { return LeadScoring.parseCount(lead.review_count); }).filter(function (value) { return value != null; }).sort(function (a, b) { return b - a; }).slice(0, 10);
+  if (!counts.length) return;
+  const median = counts[Math.floor((counts.length - 1) / 2)];
+  leads.forEach(function (lead) {
+    const count = LeadScoring.parseCount(lead.review_count);
+    if (count != null) lead.reviews_vs_top10_median = count - median;
+  });
+}
+
+function report(leads) {
+  const total = leads.length || 1;
+  function pct(pred) { return Math.round(100 * leads.filter(pred).length / total); }
+  return {
+    rows: leads.length,
+    dupes: LeadDedupe.audit(leads).length,
+    country: pct(function (lead) { return lead.country || lead.phone_country; }),
+    type: pct(function (lead) { return lead.phone_type; }),
+    phone: pct(function (lead) { return lead.phone_e164; }),
+    website: pct(function (lead) { return lead.website && lead.website !== "-"; }),
+    contact: pct(function (lead) { return (lead.role_emails || []).length || (lead.person_emails || []).length || hasSocial(lead); })
+  };
+}
+
+function passesFilter(lead) {
+  const text = document.getElementById("filter-text").value.trim().toLowerCase();
+  const type = document.getElementById("filter-type").value;
+  const extra = document.getElementById("filter-extra").value;
+  if (extra !== "skip" && lead.status === "skip") return false;
+  if (text) {
+    const blob = [lead.name, lead.country, lead.category, lead.query].join(" ").toLowerCase();
+    if (blob.indexOf(text) === -1) return false;
+  }
+  if (type && lead.phone_type !== type) return false;
+  if (extra === "email" && !(lead.role_emails || []).length && !(lead.person_emails || []).length) return false;
+  if (extra === "whatsapp" && !(lead.socials && lead.socials.whatsapp)) return false;
+  if (extra === "new" && lead.status && lead.status !== "new") return false;
+  if (extra === "skip" && lead.status !== "skip") return false;
+  return true;
+}
+
+function cell(value, reason) {
+  const node = el("td", "", value || "—");
+  if (!value && reason) node.title = reason;
+  return node;
+}
+
+function render(leads) {
+  benchmarks(leads);
+  const section = document.getElementById("leadsSection");
+  section.replaceChildren();
+  const rows = leads.map(prepare).filter(function (row) { return passesFilter(row.lead); });
+  const stats = report(leads);
+  const head = el("p", "quiet", stats.rows + " businesses · " + stats.dupes + " duplicate keys · country " + stats.country + "% · phone type " + stats.type + "% · E.164 " + stats.phone + "% · website " + stats.website + "% · email or social " + stats.contact + "%");
+  section.appendChild(head);
+  if (!rows.length) {
+    section.appendChild(el("div", "empty", "No listings yet. Run a search, let the map scroll, then choose Done."));
     return;
   }
-
-  container.style.display = "block";
-  const percent = Math.round((current / total) * 100);
-  bar.style.width = percent + "%";
-
-  if (current >= total) {
-    setTimeout(() => {
-      if (!cancelled) {
-        container.style.display = "none";
-        bar.style.width = "0%";
-        isEmailExtractionRunning = false;
+  const wrap = el("div", "table-wrap");
+  const table = el("table");
+  const header = el("tr");
+  const columns = callSheet
+    ? ["Business", "Phone", "Type", "Hours", "Status", "Notes"]
+    : ["Business", "Phone", "Type", "Country", "Role emails", "People", "Guess", "Socials", "Weak points", "Score"];
+  columns.forEach(function (label) { header.appendChild(el("th", "", label)); });
+  table.appendChild(el("thead")).appendChild(header);
+  const body = el("tbody");
+  rows.forEach(function (row) {
+    const lead = row.lead;
+    const tr = el("tr");
+    const business = el("td");
+    business.appendChild(el("div", "", lead.name || "—"));
+    business.appendChild(el("div", "quiet", [lead.category, lead.rating, lead.query].filter(Boolean).join(" · ")));
+    if (lead.primary_gap) business.appendChild(el("div", "quiet", lead.primary_gap + (lead.offer_hint ? " · " + lead.offer_hint : "")));
+    tr.appendChild(business);
+    if (callSheet) {
+      const phone = el("td");
+      if (lead.phone_e164) {
+        const link = el("a", "", lead.phone_e164);
+        link.href = "tel:" + lead.phone_e164;
+        phone.appendChild(link);
+      } else phone.textContent = lead.phone_raw || "—";
+      tr.appendChild(phone);
+      tr.appendChild(cell(typeLabel(lead.phone_type), lead.missing.phone_type));
+      tr.appendChild(cell(lead.hours, lead.missing.hours));
+      const status = el("td");
+      const select = el("select");
+      ["new", "called", "no_answer", "interested", "skip"].forEach(function (value) {
+        const option = el("option", "", value);
+        option.value = value;
+        if ((lead.status || "new") === value) option.selected = true;
+        select.appendChild(option);
+      });
+      select.onchange = function () { lead.status = select.value; save(leads); };
+      status.appendChild(select);
+      tr.appendChild(status);
+      const notes = el("td");
+      const input = el("input");
+      input.value = lead.notes || "";
+      input.onchange = function () { lead.notes = input.value; save(leads); };
+      notes.appendChild(input);
+      tr.appendChild(notes);
+    } else {
+      tr.appendChild(cell(lead.phone_e164 || (lead.phone !== "-" ? lead.phone : ""), lead.missing.phone_e164));
+      tr.appendChild(cell(typeLabel(lead.phone_type), lead.missing.phone_type));
+      tr.appendChild(cell(lead.country || lead.phone_country, lead.missing.country));
+      tr.appendChild(cell((lead.role_emails || []).join(", "), lead.missing.role_emails));
+      const people = el("td");
+      (lead.person_emails || []).forEach(function (person) {
+        people.appendChild(el("div", "", [person.name, person.title, person.email].filter(Boolean).join(" · ")));
+      });
+      if (!people.childNodes.length) people.textContent = "—";
+      if (!lead.person_emails || !lead.person_emails.length) people.title = lead.missing.person_emails || "";
+      tr.appendChild(people);
+      const guess = el("td");
+      if (lead.email_guess) {
+        guess.append(lead.email_guess, el("span", "tag", "unverified"));
+      } else {
+        guess.textContent = "—";
+        guess.title = lead.missing.email_guess || "";
       }
-    }, 800);
-  }
-}
-
-function updateLeadEmail(leadName, email) {
-  console.log(`Updating UI for ${leadName} with email: ${email}`);
-  
-  const rows = document.querySelectorAll("#leadsTable tbody tr");
-  rows.forEach(row => {
-    const nameCell = row.querySelector("td:first-child");
-    if (nameCell && nameCell.textContent.trim() === leadName) {
-      const emailCell = row.querySelector("td:last-child");
-      if (emailCell) {
-        emailCell.textContent = email || "-";
-        emailCell.style.backgroundColor = "#e8f5e9"; // Highlight updated
-        setTimeout(() => {
-          emailCell.style.backgroundColor = "";
-        }, 2000);
-      }
+      tr.appendChild(guess);
+      tr.appendChild(cell(Object.keys(lead.socials || {}).filter(function (key) { return lead.socials[key]; }).join(", "), lead.missing.socials));
+      const weak = el("td");
+      row.assessment.weakPoints.forEach(function (point) { weak.appendChild(el("span", "chip", point)); });
+      if (!row.assessment.weakPoints.length) weak.textContent = "—";
+      tr.appendChild(weak);
+      tr.appendChild(el("td", "score", String(row.assessment.score)));
     }
+    body.appendChild(tr);
   });
-}
-
-function showNotification(message, type = "info") {
-  const existingNotification = document.getElementById("email-notification");
-  if (existingNotification) {
-    existingNotification.remove();
-  }
-
-  const notification = document.createElement("div");
-  notification.id = "email-notification";
-  
-  const colors = {
-    error: "#f44336",
-    success: "#4CAF50",
-    info: "#2196F3",
-    warning: "#ff9800"
+  table.appendChild(body);
+  wrap.appendChild(table);
+  section.appendChild(wrap);
+  const actions = el("div", "actions");
+  const run = el("button", "", running ? "Pause" : "Run full pass");
+  run.type = "button";
+  run.onclick = function () {
+    if (running) { paused = true; running = false; run.textContent = "Run full pass"; return; }
+    pipeline(leads);
   };
-  
-  notification.style.cssText = `
-    position: fixed;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 14px 24px;
-    background: ${colors[type] || colors.info};
-    color: white;
-    border-radius: 6px;
-    z-index: 10000;
-    font-family: 'Inter', sans-serif;
-    font-size: 14px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    max-width: 500px;
-    animation: slideDown 0.3s ease;
-  `;
-  notification.textContent = message;
-  
-  document.body.appendChild(notification);
-  
-  setTimeout(() => {
-    if (notification.parentNode) {
-      notification.style.animation = "slideUp 0.3s ease";
-      setTimeout(() => notification.remove(), 300);
-    }
-  }, 5000);
+  const csv = el("button", "", "Download CSV");
+  csv.type = "button";
+  csv.onclick = function () { exportCSV(leads.map(prepare)); };
+  const xls = el("button", "", "Download Excel");
+  xls.type = "button";
+  xls.onclick = function () { exportExcel(leads.map(prepare)); };
+  const crm = el("button", "", "CRM CSV");
+  crm.type = "button";
+  crm.onclick = function () { exportCRM(leads.map(prepare)); };
+  actions.append(run, csv, xls, crm);
+  section.appendChild(actions);
 }
 
-// Add animation styles
-const style = document.createElement('style');
-style.textContent = `
-  @keyframes slideDown {
-    from { transform: translate(-50%, -100%); opacity: 0; }
-    to { transform: translate(-50%, 0); opacity: 1; }
-  }
-  @keyframes slideUp {
-    from { transform: translate(-50%, 0); opacity: 1; }
-    to { transform: translate(-50%, -100%); opacity: 0; }
-  }
-`;
-document.head.appendChild(style);
-
-document.addEventListener("DOMContentLoaded", () => {
-  chrome.runtime.sendMessage({ action: "registerUITab" });
-
-  const searchBtn = document.getElementById("search-btn");
-  const nicheInput = document.getElementById("niche");
-  const cityInput = document.getElementById("location");
-
-  if (searchBtn && nicheInput && cityInput) {
-    searchBtn.addEventListener("click", () => {
-      cancelled = false;
-      const niche = nicheInput.value.trim();
-      const city = cityInput.value.trim();
-      if (!niche || !city) {
-        showNotification("Please enter both niche and city", "warning");
-        return;
-      }
-      const query = encodeURIComponent(`${niche} in ${city}`);
-      const mapsURL = `https://www.google.com/maps/search/${query}`;
-      chrome.runtime.sendMessage({ action: "openMaps", url: mapsURL });
-      showNotification(`Searching for "${niche}" in ${city}...`, "info");
-    });
-  }
-
-  chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-    console.log("Message received:", request.action);
-    
-    if (request.action === "showLeads" && Array.isArray(request.leads)) {
-      const section = document.getElementById("leadsSection");
-      const tableBody = document.getElementById("leadsTableTBody");
-
-      section.style.display = "block";
-      tableBody.innerHTML = "";
-
-      request.leads.forEach(lead => {
-        const row = document.createElement("tr");
-        row.innerHTML = `
-          <td>${lead.name}</td>
-          <td><a href="${lead.profile}" target="_blank">View</a></td>
-          <td style="word-break: break-word; max-width: 200px; white-space: normal;">
-            ${lead.website && lead.website !== "-" ? `<a href="${lead.website}" target="_blank">${lead.website}</a>` : "--"}
-          </td>
-          <td>${lead.phone || "--"}</td>
-          <td>${lead.email || "-"}</td>
-        `;
-        tableBody.appendChild(row);
-      });
-    }
-
-    if (request.action === "updateLeadEmail") {
-      updateLeadEmail(request.leadName, request.email);
-    }
-
-    if (request.action === "updateProgress") {
-      updateProgress(request.current, request.total);
-    }
-
-    if (request.action === "showSpreadsheet") {
-      console.log("Received showSpreadsheet");
-      chrome.storage.local.set({ leads: request.leads }, () => {
-        displayLeadsTable();
-      });
-    }
-
-    if (request.action === "emailExtractionStarted") {
-      isEmailExtractionRunning = true;
-      showNotification("Email extraction started...", "info");
-    }
-
-    if (request.action === "emailExtractionComplete") {
-      isEmailExtractionRunning = false;
-      showNotification(`Email extraction complete! Found emails for ${request.emailsFound || 0} leads`, "success");
-    }
-
-    if (request.action === "emailExtractionError") {
-      isEmailExtractionRunning = false;
-      showNotification("Email extraction error: " + (request.message || "Unknown error"), "error");
-    }
+function save(leads) {
+  const mirror = new Promise(function (resolve) {
+    try {
+      const request = indexedDB.open("listings-db", 1);
+      request.onupgradeneeded = function () { request.result.createObjectStore("meta"); };
+      request.onsuccess = function () {
+        const tx = request.result.transaction("meta", "readwrite");
+        tx.objectStore("meta").put(leads, "leads");
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { resolve(); };
+      };
+      request.onerror = function () { resolve(); };
+    } catch (err) { resolve(); }
   });
-
-  document.getElementById("startOver")?.addEventListener("click", () => {
-    if (confirm("Are you sure you want to start over? This will clear all collected leads.")) {
-      chrome.storage.local.clear(() => {
-        console.log("Storage cleared");
-        updateProgress(100, 100);
-        chrome.runtime.sendMessage({ action: "reset" });
-
-        document.getElementById("leadsSection").style.display = "none";
-        document.getElementById("progressContainer").style.display = "none";
-        document.getElementById("progressBar").style.width = "0%";
-
-        const table = document.querySelector("#leadsSection table tbody");
-        if (table) table.innerHTML = "";
-
-        document.getElementById("niche").value = "";
-        document.getElementById("location").value = "";
-        cancelled = true;
-        isEmailExtractionRunning = false;
-        
-        showNotification("All data cleared. Ready to start fresh!", "success");
-      });
-    }
+  return new Promise(function (resolve) {
+    chrome.storage.local.set({ leads: leads }, function () { mirror.then(function () { resolve(); }); });
   });
-});
+}
 
-function displayLeadsTable() {
-  const container = document.getElementById("leadsSection");
-  if (!container) return;
-
-  chrome.storage.local.get("leads", (data) => {
-    const leads = data.leads || [];
-    if (leads.length === 0) {
-      container.innerHTML = "<p style='text-align: center; padding: 20px;'>No leads collected yet.</p>";
-      container.style.display = "block";
+function load() {
+  chrome.storage.local.get(["lead_settings", "leads", "incoming_batch", "pending_queries"], function (stored) {
+    LeadConfig.setOverlay(stored.lead_settings || {});
+    let leads = stored.leads || [];
+    if (stored.incoming_batch && stored.incoming_batch.length) {
+      leads = LeadDedupe.cluster(leads.concat(stored.incoming_batch));
+      chrome.storage.local.set({ leads: leads, incoming_batch: [] });
+    }
+    render(leads);
+    const pending = stored.pending_queries || [];
+    if (pending.length && stored.incoming_batch && stored.incoming_batch.length) {
+      const next = pending[0];
+      const city = stored.search_city || document.getElementById("location").value.trim();
+      chrome.storage.local.set({ pending_queries: pending.slice(1) }, function () { openMaps(next, city); });
       return;
     }
+    if (stored.incoming_batch && stored.incoming_batch.length && LeadConfig.get().crawl.auto_pipeline) pipeline(leads);
+  });
+}
 
-    const table = document.createElement("table");
-    table.id = "leadsTable";
-    table.innerHTML = `
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Profile</th>
-          <th>Website</th>
-          <th>Phone</th>
-          <th>Emails</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    `;
+function openMaps(term, city) {
+  const query = encodeURIComponent(term + " in " + city);
+  chrome.runtime.sendMessage({ action: "openMaps", url: "https://www.google.com/maps/search/" + query });
+}
 
-    const tbody = table.querySelector("tbody");
-    leads.forEach((lead) => {
-      const row = document.createElement("tr");
-      row.innerHTML = `
-        <td>${lead.name}</td>
-        <td><a href="${lead.profile}" target="_blank" style="color: #2196F3;">View</a></td>
-        <td style="word-break: break-word; max-width: 200px; white-space: normal;">
-          ${lead.website && lead.website !== "-" ? `<a href="${lead.website}" target="_blank" style="color: #2196F3;">${lead.website}</a>` : "-"}
-        </td>
-        <td>${lead.phone || "-"}</td>
-        <td>${lead.email || "-"}</td>
-      `;
-      tbody.appendChild(row);
-    });
-
-    container.innerHTML = "";
-    container.appendChild(table);
-    container.style.display = "block";
-
-    // Create action buttons
-    const actionsDiv = document.createElement("div");
-    actionsDiv.style.marginTop = "16px";
-    actionsDiv.style.textAlign = "center";
-
-    const enrichBtn = document.createElement("button");
-    enrichBtn.id = "enrichMissingLeads";
-    enrichBtn.textContent = "Fill Missing Info";
-    enrichBtn.title = "Automatically fill missing website and phone data";
-
-    const emailBtn = document.createElement("button");
-    emailBtn.id = "add-emails-btn";
-    emailBtn.textContent = "Add Emails";
-    emailBtn.title = "Extract business emails from websites";
-
-    const downloadBtn = document.createElement("button");
-    downloadBtn.id = "downloadCsvBtn";
-    downloadBtn.textContent = "Download CSV";
-    downloadBtn.title = "Export leads to CSV file";
-
-    actionsDiv.appendChild(enrichBtn);
-    actionsDiv.appendChild(emailBtn);
-    actionsDiv.appendChild(downloadBtn);
-    container.appendChild(actionsDiv);
-
-    // ===== EMAIL EXTRACTION BUTTON =====
-    emailBtn.addEventListener("click", async () => {
-      console.log("Add Emails button clicked");
-      
-      if (isEmailExtractionRunning) {
-        showNotification("Email extraction is already running", "warning");
-        return;
-      }
-
-      cancelled = false;
-      isEmailExtractionRunning = true;
-      emailBtn.disabled = true;
-      emailBtn.textContent = "Extracting...";
-      emailBtn.style.backgroundColor = "#757575";
-      
-      try {
-        // Get leads that need emails
-        const leadsNeedingEmails = leads.filter(lead => {
-          const hasWebsite = lead.website && lead.website !== "-" && lead.website.startsWith('http');
-          const needsEmail = !lead.email || lead.email === "-" || lead.email === "";
-          return hasWebsite && needsEmail;
-        });
-
-        console.log(`Found ${leadsNeedingEmails.length} leads needing emails`);
-
-        if (leadsNeedingEmails.length === 0) {
-          showNotification("No websites found to extract emails from. Try 'Fill Missing Info' first.", "info");
-          return;
-        }
-
-        updateProgress(0, leadsNeedingEmails.length);
-        showNotification(`Starting email extraction for ${leadsNeedingEmails.length} websites...`, "info");
-
-        let emailsFound = 0;
-        let failed = 0;
-        
-        for (let i = 0; i < leadsNeedingEmails.length; i++) {
-          if (cancelled) {
-            console.log("Email extraction cancelled");
-            showNotification("Email extraction cancelled", "warning");
-            break;
-          }
-          
-          const lead = leadsNeedingEmails[i];
-          console.log(`Processing ${i + 1}/${leadsNeedingEmails.length}: ${lead.name}`);
-          
-          try {
-            const response = await new Promise((resolve) => {
-              chrome.runtime.sendMessage({
-                action: "extractEmails",
-                website: lead.website,
-                leadName: lead.name
-              }, (response) => {
-                if (chrome.runtime.lastError) {
-                  console.error("Runtime error:", chrome.runtime.lastError);
-                  resolve({ success: false, emails: [] });
-                } else {
-                  resolve(response || { success: false, emails: [] });
-                }
-              });
-            });
-
-            if (response && response.success && response.emails && response.emails.length > 0) {
-              const emailString = response.emails.join(", ");
-              console.log(`✅ Found emails for ${lead.name}: ${emailString}`);
-              emailsFound++;
-              
-              lead.email = emailString;
-              updateLeadEmail(lead.name, emailString);
-            } else {
-              console.log(`⚠️ No emails found for ${lead.name}`);
-              failed++;
-            }
-            
-          } catch (error) {
-            console.error(`❌ Error processing ${lead.name}:`, error);
-            failed++;
-          }
-          
-          updateProgress(i + 1, leadsNeedingEmails.length);
-          
-          // Small delay
-          await new Promise(resolve => setTimeout(resolve, 800));
-        }
-
-        // Save updated leads
-        chrome.storage.local.set({ leads }, () => {
-          console.log("Updated leads saved");
-        });
-        
-        const successRate = Math.round((emailsFound / leadsNeedingEmails.length) * 100);
-        showNotification(
-          `Email extraction complete! Found emails for ${emailsFound}/${leadsNeedingEmails.length} leads (${successRate}%)`, 
-          emailsFound > 0 ? "success" : "warning"
-        );
-        
-      } catch (error) {
-        console.error("Fatal error:", error);
-        showNotification("Error during email extraction: " + error.message, "error");
-      } finally {
-        isEmailExtractionRunning = false;
-        emailBtn.disabled = false;
-        emailBtn.textContent = "Add Emails";
-        emailBtn.style.backgroundColor = "";
-      }
-    });
-
-    // ===== DOWNLOAD CSV BUTTON =====
-    downloadBtn.addEventListener("click", () => {
-      console.log("Download CSV clicked");
-      if (leads.length > 0) {
-        exportCSV(leads);
-        showNotification(`Exported ${leads.length} leads to CSV`, "success");
-      } else {
-        showNotification("No leads to export", "warning");
-      }
-    });
-
-    // ===== ENRICHMENT BUTTON =====
-    enrichBtn.addEventListener("click", async () => {
-      console.log("Fill Missing Info clicked");
-      
-      if (confirm("This will open tabs to collect missing information. Continue?")) {
-        cancelled = false;
-        enrichBtn.disabled = true;
-        enrichBtn.textContent = "Processing...";
-        enrichBtn.style.backgroundColor = "#757575";
-
-        try {
-          const leadsToUpdate = leads.filter(lead => 
-            (!lead.phone || !lead.website || lead.phone === "-" || lead.website === "-") && 
-            lead.name !== "Unnamed Business" && 
-            lead.profile && 
-            lead.profile.includes('google.com/maps')
-          );
-
-          if (leadsToUpdate.length === 0) {
-            showNotification("All leads already have complete information!", "info");
-            return;
-          }
-
-          console.log(`Processing ${leadsToUpdate.length} leads for enrichment`);
-          showNotification(`Processing ${leadsToUpdate.length} leads...`, "info");
-
-          let processed = 0;
-          let updated = 0;
-
-          for (const lead of leadsToUpdate) {
-            if (cancelled) {
-              console.warn("Process cancelled");
-              showNotification("Enrichment cancelled", "warning");
-              return;
-            }
-
-            try {
-              await new Promise((resolve, reject) => {
-                const timeoutId = setTimeout(() => {
-                  reject(new Error("Timeout"));
-                }, 30000);
-
-                chrome.tabs.create({ url: lead.profile, active: false }, (tab) => {
-                  const tabId = tab.id;
-
-                  const cleanup = () => {
-                    clearTimeout(timeoutId);
-                    chrome.tabs.remove(tabId);
-                  };
-
-                  chrome.scripting.executeScript({
-                    target: { tabId },
-                    files: ["profileScraper.js"]
-                  }, () => {
-                    const listener = (msg, sender) => {
-                      if (msg.action === "profileDataExtracted" && sender.tab.id === tabId) {
-                        clearTimeout(timeoutId);
-                        
-                        let hasUpdate = false;
-                        if (msg.data.website && (!lead.website || lead.website === "-")) {
-                          lead.website = msg.data.website;
-                          hasUpdate = true;
-                        }
-                        if (msg.data.phone && (!lead.phone || lead.phone === "-")) {
-                          lead.phone = msg.data.phone;
-                          hasUpdate = true;
-                        }
-                        
-                        if (hasUpdate) {
-                          updated++;
-                          updateUI(lead);
-                        }
-                        
-                        processed++;
-                        updateProgress(processed, leadsToUpdate.length);
-                        
-                        chrome.runtime.onMessage.removeListener(listener);
-                        cleanup();
-                        resolve();
-                      }
-                    };
-
-                    chrome.runtime.onMessage.addListener(listener);
-                  });
-                });
-              });
-            } catch (error) {
-              console.error(`Error processing ${lead.name}:`, error.message);
-              processed++;
-            }
-
-            await new Promise(r => setTimeout(r, 1500));
-          }
-          
-          console.log("Saving updated leads");
-          saveLeads(leads);
-          
-          chrome.storage.local.get("leads", ({ leads }) => {
-            displayLeadsTable();
-          });
-          
-          showNotification(`Enrichment complete! Updated ${updated}/${leadsToUpdate.length} leads`, "success");
-          
-        } catch (error) {
-          console.error("Error in enrichment:", error);
-          showNotification("Error during enrichment: " + error.message, "error");
-        } finally {
-          enrichBtn.disabled = false;
-          enrichBtn.textContent = "Fill Missing Info";
-          enrichBtn.style.backgroundColor = "";
-        }
-      }
+function message(payload) {
+  return new Promise(function (resolve) {
+    chrome.runtime.sendMessage(payload, function (response) {
+      if (chrome.runtime.lastError) resolve(null);
+      else resolve(response || null);
     });
   });
 }
 
-function exportCSV(leads) {
-  function escapeCSV(value) {
-    if (typeof value !== "string") value = value?.toString() ?? "";
-    return `"${value.replace(/"/g, '""')}"`;
+function openProfile(lead) {
+  return new Promise(function (resolve) {
+    let tabId = null;
+    const timer = setTimeout(function () { cleanup(); resolve(); }, 30000);
+    function cleanup() {
+      clearTimeout(timer);
+      chrome.runtime.onMessage.removeListener(listener);
+      if (tabId != null) chrome.tabs.remove(tabId);
+    }
+    function listener(msg, sender) {
+      if (!msg || msg.action !== "profileDataExtracted" || !sender.tab || sender.tab.id !== tabId) return;
+      applyProfile(lead, msg.data || {});
+      cleanup();
+      resolve();
+    }
+    chrome.tabs.create({ url: lead.profile, active: false }, function (tab) {
+      if (!tab) { cleanup(); resolve(); return; }
+      tabId = tab.id;
+      chrome.runtime.onMessage.addListener(listener);
+      chrome.scripting.executeScript({ target: { tabId: tabId }, files: ["config/defaults.js", "lib/config.js", "lib/phone.js", "lib/site.js", "profileScraper.js"] });
+    });
+  });
+}
+
+function applyProfile(lead, data) {
+  lead.place_checked = true;
+  if (data.website && (!lead.website || lead.website === "-")) {
+    const owned = LeadSite.ownedWebsite(data.website);
+    const kind = LeadSite.socialKindFromUrl(data.website);
+    if (owned) lead.website = owned;
+    else if (kind) lead.socials[kind] = LeadSite.canonicalWebsite(data.website);
   }
+  if (data.phone && !lead.phone_e164) {
+    lead.phone_raw = data.phone;
+    lead.phone = data.phone;
+    lead.phone_e164 = "";
+  }
+  ["address", "category", "rating"].forEach(function (key) { if (data[key]) lead[key] = data[key]; });
+  if (data.reviewCount !== "" && data.reviewCount != null) lead.review_count = data.reviewCount;
+  if (data.hoursChecked) { lead.hours_checked = true; lead.hours = data.hours || ""; }
+  if (data.bookingChecked) { lead.booking_checked = true; if (data.hasBooking) lead.has_booking = true; }
+  if (data.reviewsChecked) { lead.reviews_checked = true; lead.owner_replies = data.ownerReplies; }
+  if (data.socials) Object.keys(data.socials).forEach(function (key) { if (data.socials[key] && !lead.socials[key]) lead.socials[key] = data.socials[key]; });
+  if (data.unclaimed) lead.unclaimed = true;
+  if (data.plusCode) lead.plus_code = data.plusCode;
+  if (data.lat != null) { lead.lat = data.lat; lead.lng = data.lng; }
+  if (data.ownerName && !(lead.person_emails || []).some(function (person) { return person.name === data.ownerName; })) {
+    lead.person_emails = lead.person_emails || [];
+    lead.person_emails.push({ email: "", name: data.ownerName, title: "Owner", source: "reviews" });
+  }
+}
 
-  const header = "Name,Website,Phone,Email,Profile,Category,Rating";
-  const rows = leads.map(l =>
-    [
-      escapeCSV(l.name),
-      escapeCSV(l.website || ""),
-      escapeCSV(l.phone || ""),
-      escapeCSV(l.email || ""),
-      escapeCSV(l.profile || ""),
-      escapeCSV(l.category || ""),
-      escapeCSV(l.rating || "")
-    ].join(",")
-  );
+async function pipeline(leads) {
+  if (running) return;
+  running = true;
+  paused = false;
+  const progress = document.getElementById("progress");
+  progress.hidden = false;
+  for (let i = 0; i < leads.length; i++) {
+    if (paused) break;
+    const lead = leads[i];
+    document.getElementById("progress-label").textContent = "Full pass · " + (i + 1) + " of " + leads.length;
+    document.getElementById("progressBar").style.width = Math.round(((i + 1) / leads.length) * 100) + "%";
+    if (!lead.place_checked && lead.profile) await openProfile(lead);
+    if (lead.website && lead.website !== "-" && /^https?:\/\//i.test(lead.website) && !lead.website_checked) {
+      const response = await message({ action: "extractEmails", website: lead.website, leadName: lead.name });
+      if (response && response.success) LeadEmail.applyWebsiteResult(lead, response);
+      else { lead.website_checked = true; lead.site_status = "unreachable"; }
+    } else if (!lead.website || lead.website === "-") {
+      lead.website_checked = true;
+    }
+    await save(leads);
+    await new Promise(function (resolve) { setTimeout(resolve, LeadConfig.get().crawl.place_delay_ms || 0); });
+  }
+  running = false;
+  progress.hidden = true;
+  const again = LeadDedupe.cluster(leads);
+  await save(again);
+  render(again);
+  const stats = report(again);
+  showNotice(stats.rows + " businesses, " + stats.dupes + " duplicate keys.");
+}
 
-  const csvContent = [header, ...rows].join("\n");
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+function csvCell(value) {
+  return '"' + String(value == null ? "" : value).replace(/"/g, '""') + '"';
+}
+
+function peopleText(lead) {
+  return (lead.person_emails || []).map(function (person) {
+    return [person.name, person.title, person.email].filter(Boolean).join(", ");
+  }).join("; ");
+}
+
+function exportCSV(rows) {
+  const header = ["Name","Category","Phone E.164","Phone type","Country","Country source","Phone as captured","Website","Role emails","Person emails","Unverified email guess","Guess status","Socials","Rating","Review count","Hours","Weak points","Opportunity score","Primary gap","Gap evidence","Best angle","Profile","Address","Missing reason","Merged from","Branches","First seen","Status","Notes"];
+  const lines = [header.join(",")];
+  rows.forEach(function (row) {
+    const lead = row.lead;
+    const values = [lead.name, lead.category, lead.phone_e164, typeLabel(lead.phone_type), lead.country || lead.phone_country, lead.country_source, lead.phone_raw, lead.website === "-" ? "" : lead.website, (lead.role_emails || []).join("; "), peopleText(lead), lead.email_guess, lead.email_guess_status, Object.keys(lead.socials || {}).filter(function (key) { return lead.socials[key]; }).map(function (key) { return key + ": " + lead.socials[key]; }).join("; "), lead.rating, lead.review_count, lead.hours, row.assessment.weakPointsText, row.assessment.score, lead.primary_gap, lead.gap_evidence, lead.offer_hint, lead.profile, lead.address, LeadReasons.text(lead.missing), (lead.merged_from || []).join(" "), (lead.branches || []).length, lead.first_seen, lead.status, lead.notes];
+    lines.push(values.map(csvCell).join(","));
+  });
+  download("\uFEFF" + lines.join("\n"), "listings.csv", "text/csv;charset=utf-8;");
+}
+
+function exportExcel(rows) {
+  const header = "<tr><th>Name</th><th>Phone</th><th>Country</th><th>Website</th><th>Weak points</th><th>Score</th></tr>";
+  const body = rows.map(function (row) {
+    return "<tr><td>" + escape(row.lead.name) + "</td><td>" + escape(row.lead.phone_e164) + "</td><td>" + escape(row.lead.country) + "</td><td>" + escape(row.lead.website) + "</td><td>" + escape(row.assessment.weakPointsText) + "</td><td>" + row.assessment.score + "</td></tr>";
+  }).join("");
+  download("<html><head><meta charset='UTF-8'></head><body><table>" + header + body + "</table></body></html>", "listings.xls", "application/vnd.ms-excel");
+}
+
+function exportCRM(rows) {
+  const map = LeadConfig.get().exportMap.crm_headers;
+  const header = Object.keys(map);
+  const lines = [header.join(",")];
+  rows.forEach(function (row) {
+    const lead = row.lead;
+    const values = header.map(function (name) {
+      const key = map[name];
+      if (key === "company_name") return lead.name;
+      if (key === "phone") return lead.phone_e164;
+      if (key === "country") return lead.country;
+      if (key === "website") return lead.website;
+      if (key === "email") return peopleText(lead);
+      if (key === "role_email") return (lead.role_emails || []).join("; ");
+      if (key === "custom_gap") return lead.primary_gap;
+      if (key === "custom_angle") return lead.offer_hint;
+      return "";
+    });
+    lines.push(values.map(csvCell).join(","));
+  });
+  download("\uFEFF" + lines.join("\n"), "listings-crm.csv", "text/csv;charset=utf-8;");
+}
+
+function escape(value) {
+  return String(value || "").replace(/[&<>]/g, function (ch) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[ch]; });
+}
+
+function download(content, name, type) {
+  const blob = new Blob([content], { type: type });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-  const timestamp = new Date().toISOString().slice(0,10);
-  link.setAttribute("href", url);
-  link.setAttribute("download", `leads_${timestamp}.csv`);
+  link.href = url;
+  link.download = name;
   document.body.appendChild(link);
   link.click();
-  document.body.removeChild(link);
+  link.remove();
   URL.revokeObjectURL(url);
 }
 
-function updateUI(updatedLead) {
-  const rows = document.querySelectorAll("table tr");
-  rows.forEach(row => {
-    const cells = row.querySelectorAll("td");
-    if (cells[0] && cells[0].textContent.trim() === updatedLead.name) {
-      if (cells[2]) {
-        cells[2].innerHTML = updatedLead.website && updatedLead.website !== "-" 
-          ? `<a href="${updatedLead.website}" target="_blank" style="color: #2196F3;">${updatedLead.website}</a>` 
-          : "-";
-        cells[2].style.backgroundColor = "#e8f5e9";
-        setTimeout(() => { cells[2].style.backgroundColor = ""; }, 2000);
-      }
-      if (cells[3]) {
-        cells[3].textContent = updatedLead.phone || "-";
-        cells[3].style.backgroundColor = "#e8f5e9";
-        setTimeout(() => { cells[3].style.backgroundColor = ""; }, 2000);
-      }
+document.addEventListener("DOMContentLoaded", function () {
+  chrome.runtime.sendMessage({ action: "registerUITab" });
+  chrome.storage.local.get("lead_settings", function (stored) {
+    LeadConfig.setOverlay(stored.lead_settings || {});
+    load();
+  });
+  document.getElementById("niche-search").addEventListener("input", function (event) {
+    selectedNiche = null;
+    renderNicheResults(event.target.value);
+  });
+  document.getElementById("search-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const city = document.getElementById("location").value.trim();
+    const language = document.getElementById("language").value;
+    const typedNiche = document.getElementById("niche-search").value.trim();
+    const terms = searchTerms(selectedNiche, language).filter(Boolean);
+    if (!terms.length && typedNiche) terms.push(typedNiche);
+    if (!terms.length || !city) {
+      showNotice("Choose a niche and a location.");
+      return;
     }
+    chrome.storage.local.set({ pending_queries: terms.slice(1).map(function (term) { return term; }), search_city: city }, function () {
+      document.getElementById("location").dataset.city = city;
+      openMaps(terms[0], city);
+      showNotice("Map opened. Listings append to the ones already saved.");
+    });
   });
-}
-
-function saveLeads(leads) {
-  chrome.storage.local.set({ leads }, () => {
-    console.log("Updated leads saved");
+  ["filter-text", "filter-type", "filter-extra"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", function () {
+      chrome.storage.local.get("leads", function (stored) { render(stored.leads || []); });
+    });
   });
-}
+  document.getElementById("call-sheet").onclick = function () {
+    callSheet = !callSheet;
+    chrome.storage.local.get("leads", function (stored) { render(stored.leads || []); });
+  };
+  document.getElementById("startOver").onclick = function () {
+    if (!confirm("Clear every saved listing on this computer?")) return;
+    paused = true;
+    chrome.storage.local.remove(["leads", "incoming_batch", "pending_queries"], function () { render([]); });
+  };
+  chrome.runtime.onMessage.addListener(function (request) {
+    if (request && request.action === "showSpreadsheet") load();
+  });
+});

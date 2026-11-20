@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Settings</title>
+  <style>
+    body { margin:0; background:#f3f5f8; color:#1c2430; font:14px/1.45 system-ui, "Segoe UI", sans-serif; }
+    .wrap { max-width:860px; margin:0 auto; padding:28px 20px 48px; }
+    h1 { margin:0 0 8px; }
+    section { background:#fff; border:1px solid #e1e6ee; border-radius:14px; padding:16px; margin-top:14px; }
+    label { display:flex; justify-content:space-between; gap:12px; padding:6px 0; }
+    input[type="number"], input[type="text"] { width:160px; }
+    button { height:36px; border:0; border-radius:8px; background:#1f4b6e; color:#fff; padding:0 12px; }
+    button.ghost { background:#fff; color:#1c2430; border:1px solid #e1e6ee; }
+    textarea { width:100%; min-height:120px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Settings</h1>
+    <p><a href="popup.html">Back to listings</a></p>
+    <section>
+      <h2>Collection</h2>
+      <label>Listing limit <input id="lead_limit" type="number" min="1" max="5000"></label>
+      <label>Place page delay (ms) <input id="place_delay_ms" type="number" min="0"></label>
+      <label>Auto-scroll the map <input id="auto_scroll" type="checkbox"></label>
+      <label>Run the full pass after Done <input id="auto_pipeline" type="checkbox"></label>
+      <label>Collapse branches into one row <input id="collapse_branches" type="checkbox"></label>
+      <label>Name match threshold <input id="name_jaccard" type="number" min="0" max="1" step="0.01"></label>
+      <label>Name match distance (m) <input id="name_distance_m" type="number" min="0"></label>
+    </section>
+    <section>
+      <h2>Score weights</h2>
+      <div id="weights"></div>
+    </section>
+    <section>
+      <h2>Niches</h2>
+      <input id="niche-filter" type="search" placeholder="Find a niche to disable" style="width:100%;height:36px;">
+      <div id="niche-hits"></div>
+      <div class="row">
+        <input id="custom-label" type="text" placeholder="Custom niche label">
+        <input id="custom-term" type="text" placeholder="Maps search term">
+        <button id="add-custom" type="button">Add</button>
+      </div>
+    </section>
+    <section>
+      <h2>Import and export</h2>
+      <textarea id="json" placeholder="Settings JSON"></textarea>
+      <div class="row">
+        <button id="save" type="button">Save</button>
+        <button id="export" class="ghost" type="button">Export</button>
+        <button id="import" class="ghost" type="button">Import</button>
+        <button id="reset" class="ghost" type="button">Reset defaults</button>
+      </div>
+      <p id="status"></p>
+    </section>
+  </div>
+  <script src="config/defaults.js"></script>
+  <script src="lib/config.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

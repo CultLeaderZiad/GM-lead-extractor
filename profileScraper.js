@@ -1,222 +1,171 @@
-console.log("🔧 FIXED profileScraper.js v2.0 - Waiting for page load...");
-
-// ===== WAIT FOR PAGE TO FULLY LOAD =====
-function waitForPageLoad() {
-  return new Promise((resolve) => {
-    if (document.readyState === 'complete') {
-      console.log("✅ Page already loaded");
-      setTimeout(resolve, 2000); // Still wait 2 seconds for dynamic content
-    } else {
-      window.addEventListener('load', () => {
-        console.log("✅ Page load event fired");
-        setTimeout(resolve, 2000); // Wait 2 seconds after load
-      });
-    }
+if (globalThis.__profileScrapeStarted) {
+  // Already scraped this place page.
+} else {
+  globalThis.__profileScrapeStarted = true;
+  scrapeProfile().catch(function (error) {
+    console.error("Profile scrape failed", error);
   });
 }
 
-// ===== MAIN SCRAPING FUNCTION =====
+function waitForPageLoad() {
+  return new Promise(function (resolve) {
+    const done = function () { setTimeout(resolve, 2000); };
+    if (document.readyState === "complete") done();
+    else window.addEventListener("load", done, { once: true });
+  });
+}
+
+function asciiDigits(value) {
+  if (typeof LeadPhone !== "undefined" && LeadPhone.toAsciiDigits) return LeadPhone.toAsciiDigits(value);
+  return String(value || "");
+}
+
+function textOf(node) {
+  return node ? String(node.innerText || node.textContent || "").trim() : "";
+}
+
+function firstMatch(selectors) {
+  for (let i = 0; i < selectors.length; i++) {
+    const node = document.querySelector(selectors[i]);
+    if (node) return node;
+  }
+  return null;
+}
+
 async function scrapeProfile() {
-  // Wait for page to load
   await waitForPageLoad();
-  
-  console.log("🔍 Starting enhanced profile scraping...");
-  
-  let website = null;
-  let phone = null;
-  let email = null;
-  let address = null;
-  let businessHours = null;
-  let category = null;
-  let rating = null;
 
-  // ===== WEBSITE EXTRACTION =====
-  const websiteSelectors = [
-    'a.CsEnBe',
-    'a[data-value="Website"]',
-    'a[aria-label*="Website"]',
-    'a[data-item-id*="authority"]',
-    '.section-result-action-container a:not([href*="google.com"])',
-    'a[href]:not([href*="google.com"]):not([href*="maps"]):not([href*="directions"])'
-  ];
+  let website = "";
+  const websiteNode = firstMatch([
+    "a[data-item-id='authority']",
+    "a[aria-label*='Website' i]",
+    "a[aria-label*='موقع' i]",
+    "a[data-value='Website']"
+  ]);
+  if (websiteNode && websiteNode.href && !/google\.|gstatic/.test(websiteNode.href)) website = websiteNode.href;
 
-  for (const selector of websiteSelectors) {
-    const element = document.querySelector(selector);
-    if (element?.href && !element.href.includes('google.com')) {
-      website = element.href;
-      console.log(`✅ Website found via ${selector}: ${website}`);
+  let phone = "";
+  const phoneNode = firstMatch([
+    "button[data-item-id*='phone']",
+    "a[href^='tel:']",
+    "button[aria-label*='phone' i]",
+    "button[aria-label*='هاتف' i]"
+  ]);
+  if (phoneNode) {
+    const href = phoneNode.getAttribute("href") || "";
+    if (href.indexOf("tel:") === 0) phone = decodeURIComponent(href.replace(/^tel:/i, "")).trim();
+    else {
+      const label = phoneNode.getAttribute("aria-label") || textOf(phoneNode);
+      const match = asciiDigits(label).match(/[+\d][\d\s().-]{6,}/);
+      if (match) phone = match[0].trim();
+    }
+  }
+
+  let address = "";
+  const addressNode = firstMatch([
+    "button[data-item-id='address']",
+    "[data-item-id*='address']",
+    "button[aria-label*='Address' i]"
+  ]);
+  if (addressNode) address = (addressNode.getAttribute("aria-label") || textOf(addressNode)).replace(/^Address:\s*/i, "").trim();
+
+  let category = "";
+  const categoryNode = document.querySelector("button[jsaction*='category']");
+  if (categoryNode) category = textOf(categoryNode).split("·")[0].trim();
+
+  let rating = "";
+  const ratingNode = document.querySelector("[role='img'][aria-label*='star' i], [role='img'][aria-label*='نجوم']");
+  if (ratingNode) {
+    const match = asciiDigits(ratingNode.getAttribute("aria-label") || "").match(/\d+(?:[.,]\d+)?/);
+    if (match) rating = match[0].replace(",", ".");
+  }
+
+  let reviewCount = "";
+  const reviewSource = asciiDigits(document.body ? document.body.innerText.slice(0, 8000) : "");
+  const reviewMatch = reviewSource.match(/(\d[\d,\s]*)\s*(reviews|review|مراجعة|مراجعات)/i);
+  if (reviewMatch) reviewCount = String(parseInt(reviewMatch[1].replace(/[^\d]/g, ""), 10));
+
+  let hours = "";
+  const labelled = Array.from(document.querySelectorAll("[aria-label]"));
+  for (let i = 0; i < labelled.length; i++) {
+    const label = labelled[i].getAttribute("aria-label") || "";
+    if (/(monday|tuesday|wednesday|thursday|friday|saturday|sunday|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد)/i.test(label) && /(am|pm|:\d|open|closed|مفتوح|مغلق)/i.test(label)) {
+      hours = label.trim().slice(0, 300);
+      break;
+    }
+  }
+  if (!hours) {
+    const brief = (document.body.innerText || "").match(/(Open 24 hours|Open now|Closed now|Closes [^\n]+|Opens [^\n]+|مفتوح|مغلق)/i);
+    if (brief) hours = brief[0].trim();
+  }
+
+  const pageReady = !!document.querySelector("h1");
+  let hasBooking = false;
+  const actions = document.querySelectorAll("a, button");
+  for (let i = 0; i < actions.length; i++) {
+    const label = ((actions[i].getAttribute("aria-label") || "") + " " + textOf(actions[i])).slice(0, 200);
+    if (/\b(book online|book now|reserve|appointment|schedule)\b|حجز موعد|احجز/i.test(label)) {
+      hasBooking = true;
       break;
     }
   }
 
-  // ===== PHONE EXTRACTION =====
-  const phoneSelectors = [
-    'button[data-item-id*="phone"]',
-    'a[href^="tel:"]',
-    '[data-value="Phone"]',
-    '.section-result-phone-number',
-    'button[aria-label*="phone" i]',
-    '[data-item-id*="phone"]'
-  ];
+  const reviewBlocks = document.querySelectorAll("[data-review-id], .jftiEf");
+  let reviewsChecked = false;
+  let ownerReplies = null;
+  if (reviewBlocks.length) {
+    reviewsChecked = true;
+    const blob = Array.from(reviewBlocks).map(textOf).join("\n");
+    ownerReplies = /response from the owner|response from the proprietor|رد من المالك|ردّ من المالك|رد من صاحب/i.test(blob);
+  }
 
-  // Try direct selectors
-  for (const selector of phoneSelectors) {
-    const element = document.querySelector(selector);
-    if (element) {
-      if (element.href && element.href.startsWith('tel:')) {
-        phone = element.href.replace('tel:', '').trim();
-        console.log(`✅ Phone found via tel: link: ${phone}`);
-        break;
-      } else if (element.innerText) {
-        const phoneText = element.innerText.trim();
-        if (phoneText && phoneText.length > 5) {
-          phone = phoneText;
-          console.log(`✅ Phone found via selector ${selector}: ${phone}`);
-          break;
-        }
-      } else if (element.getAttribute('aria-label')) {
-        const label = element.getAttribute('aria-label');
-        const match = label.match(/[\d\s\(\)\-\+]{10,}/);
-        if (match) {
-          phone = match[0].trim();
-          console.log(`✅ Phone found via aria-label: ${phone}`);
-          break;
-        }
-      }
+  const socials = { linkedin: "", instagram: "", facebook: "", whatsapp: "", tiktok: "", snapchat: "", x: "", youtube: "" };
+  document.querySelectorAll("a[href]").forEach(function (node) {
+    const href = node.href || "";
+    if (!href || /google\.|gstatic/i.test(href)) return;
+    if (typeof LeadSite !== "undefined" && LeadSite.socialKindFromUrl) {
+      const kind = LeadSite.socialKindFromUrl(href);
+      if (kind && !socials[kind]) socials[kind] = href;
     }
+  });
+  const body = document.body ? document.body.innerText : "";
+  const unclaimed = /claim this business|المطالبة بهذا النشاط|اطلب ملكية/i.test(body);
+  const plus = (body.match(/[23456789C][23456789CFGHJMPQRVWX]{7}\+[23456789CFGHJMPQRVWX]{2,3}/) || [])[0] || "";
+  let ownerName = "";
+  const reply = body.match(/response from the owner[^.\n]{0,120}/i) || body.match(/رد من المالك[^.\n]{0,120}/);
+  if (reply) {
+    const skip = /^(response|from|the|owner|reply)$/i;
+    const words = (reply[0].match(/\b[A-Z][a-z]+\b/g) || []).filter(function (word) { return !skip.test(word); });
+    if (words.length) ownerName = words.slice(0, 3).join(" ");
   }
-
-  // Fallback: Extract from page text
-  if (!phone) {
-    const text = document.body.innerText || "";
-    const phonePatterns = [
-      /\+\d{1,4}[\s.-]?\(?\d{1,4}\)?[\s.-]?\d{1,4}[\s.-]?\d{1,9}/g,
-      /\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/g,
-      /\+\d{2}[\s.-]?\d{2}[\s.-]?\d{4}[\s.-]?\d{4}/g,
-      /\+\d{1,3}[\s.-]?\d{2,4}[\s.-]?\d{3,4}[\s.-]?\d{3,4}/g
-    ];
-
-    for (const pattern of phonePatterns) {
-      const matches = text.match(pattern) || [];
-      const validMatches = matches.filter(match => {
-        const cleaned = match.replace(/[^\d+]/g, "");
-        return cleaned.length >= 10 && cleaned.length <= 15;
-      });
-
-      if (validMatches.length > 0) {
-        const bestMatch = validMatches.find(match => match.includes('+')) || validMatches[0];
-        phone = bestMatch.replace(/[^\d+\-\s()]/g, "").trim();
-        console.log(`✅ Phone found via pattern matching: ${phone}`);
-        break;
-      }
-    }
-  }
-
-  // ===== EMAIL EXTRACTION =====
-  const emailPatterns = [
-    /\b[a-zA-Z0-9](?:[a-zA-Z0-9._-]*[a-zA-Z0-9])?@[a-zA-Z0-9](?:[a-zA-Z0-9.-]*[a-zA-Z0-9])?\.[a-zA-Z]{2,}\b/g,
-    /\b[a-zA-Z0-9._-]+\s*\[at\]\s*[a-zA-Z0-9.-]+\s*\[dot\]\s*[a-zA-Z]{2,}\b/gi,
-    /\b[a-zA-Z0-9._-]+\s*\(at\)\s*[a-zA-Z0-9.-]+\s*\(dot\)\s*[a-zA-Z]{2,}\b/gi
-  ];
-
-  const pageText = document.body.innerText || "";
-  
-  for (const pattern of emailPatterns) {
-    const matches = pageText.match(pattern) || [];
-    const cleanedMatches = matches.map(email => 
-      email.replace(/\[at\]/gi, '@')
-           .replace(/\[dot\]/gi, '.')
-           .replace(/\(at\)/gi, '@')
-           .replace(/\(dot\)/gi, '.')
-           .toLowerCase()
-           .trim()
-    );
-
-    const businessEmails = cleanedMatches.filter(email => {
-      const domain = email.split('@')[1];
-      const personalDomains = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com'];
-      const isPersonal = personalDomains.some(pd => domain?.includes(pd));
-      const isSpam = email.includes('noreply') || email.includes('no-reply');
-      
-      return !isPersonal && !isSpam && email.includes('@') && email.includes('.');
-    });
-
-    if (businessEmails.length > 0) {
-      email = businessEmails[0];
-      console.log(`✅ Email found: ${email}`);
-      break;
-    }
-  }
-
-  // ===== ADDRESS EXTRACTION =====
-  const addressSelectors = [
-    '[data-item-id*="address"]',
-    '.section-result-location',
-    '[data-value="Address"]',
-    '.widget-pane-link',
-    'button[data-item-id*="address"]'
-  ];
-
-  for (const selector of addressSelectors) {
-    const element = document.querySelector(selector);
-    if (element?.innerText && element.innerText.trim().length > 10) {
-      address = element.innerText.trim();
-      console.log(`✅ Address found: ${address}`);
-      break;
-    }
-  }
-
-  // ===== CATEGORY EXTRACTION =====
-  const categorySelectors = [
-    '.section-result-details',
-    '[data-value="Category"]',
-    '.widget-pane-link .fontBodyMedium',
-    '.section-result-title + div'
-  ];
-
-  for (const selector of categorySelectors) {
-    const element = document.querySelector(selector);
-    if (element?.innerText) {
-      category = element.innerText.split('·')[0].trim();
-      console.log(`✅ Category found: ${category}`);
-      break;
-    }
-  }
-
-  // ===== RATING EXTRACTION =====
-  const ratingElement = document.querySelector('.F7nice, [role="img"][aria-label*="star"]');
-  if (ratingElement) {
-    rating = ratingElement.innerText || ratingElement.getAttribute('aria-label') || "";
-    console.log(`✅ Rating found: ${rating}`);
-  }
-
-  // ===== SEND DATA BACK =====
-  const extractedData = {
-    website,
-    phone,
-    email,
-    address,
-    businessHours,
-    category,
-    rating,
-    url: window.location.href
-  };
-
-  console.log("📤 Sending extracted data:", extractedData);
+  const ask = body.match(/ask for\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/);
+  if (!ownerName && ask) ownerName = ask[1];
+  const photoMatch = body.match(/(\d[\d,]*)\s+photos?/i);
+  const ref = location.href.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) || location.href.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
 
   chrome.runtime.sendMessage({
     action: "profileDataExtracted",
-    data: extractedData
-  }, (response) => {
-    if (chrome.runtime.lastError) {
-      console.error("❌ Error sending message:", chrome.runtime.lastError);
-    } else {
-      console.log("✅ Message sent successfully");
+    data: {
+      website: website || null,
+      phone: phone || null,
+      address: address || null,
+      category: category || null,
+      rating: rating || null,
+      reviewCount: reviewCount,
+      hours: hours,
+      hoursChecked: pageReady,
+      hasBooking: hasBooking,
+      bookingChecked: pageReady,
+      ownerReplies: ownerReplies,
+      reviewsChecked: reviewsChecked,
+      socials: socials,
+      unclaimed: unclaimed,
+      plusCode: plus,
+      ownerName: ownerName,
+      photoCount: photoMatch ? photoMatch[1].replace(/,/g, "") : "",
+      lat: ref ? Number(ref[1]) : null,
+      lng: ref ? Number(ref[2]) : null,
+      url: window.location.href
     }
   });
 }
-
-// Execute scraping
-scrapeProfile().catch(error => {
-  console.error("❌ Fatal error in profile scraping:", error);
-});

@@ -2,284 +2,95 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Lead Finder Tool â€“ Elite High-ROI Niches</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <title>Listings</title>
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f8f9fa;
-      margin: 0;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .start-over {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      font-size: 13px;
-      color: #666;
-      cursor: pointer;
-    }
-
-    .start-over:hover {
-      color: #000;
-      font-weight: bold;
-    }
-
-    h1 {
-      font-size: 26px;
-      font-weight: 700;
-      margin-bottom: 24px;
-    }
-
-    .input-group {
-      margin-bottom: 12px;
-      width: 100%;
-      max-width: 420px;
-    }
-
-    input, select {
-      font-size: 16px;
-      padding: 10px;
-      width: 100%;
-      box-sizing: border-box;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      margin-bottom: 12px;
-    }
-
-    select {
-      background: white;
-      max-height: 240px;
-    }
-
-    button {
-      padding: 10px 20px;
-      font-size: 14px;
-      font-weight: 600;
-      background-color: #2c3e50;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      margin: 6px 4px;
-      cursor: pointer;
-      transition: background-color 0.2s ease;
-    }
-
-    button:hover {
-      background-color: #34495e;
-    }
-
-    .leads-section {
-      margin-top: 30px;
-      display: none;
-      width: 100%;
-      max-width: 900px;
-    }
-
-    h2 {
-      text-align: center;
-      margin-bottom: 16px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background-color: white;
-      border: 1px solid #ddd;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-      table-layout: fixed;
-    }
-
-    th, td {
-      padding: 10px;
-      border: 1px solid #eee;
-      text-align: left;
-      font-size: 14px;
-      word-break: break-word;
-    }
-
-    thead {
-      background-color: #f1f1f1;
-    }
-
-    tbody tr:nth-child(even) {
-      background-color: #f9f9f9;
-    }
-
-    #leadsSection th:nth-child(1) { width: 36%; }
-    #leadsSection th:nth-child(2) { width: 8%; }
-    #leadsSection th:nth-child(3) { width: 22%; }
-    #leadsSection th:nth-child(4) { width: 16%; }
-    #leadsSection th:nth-child(5) { width: 18%; }
-
-    #leadActions {
-      text-align: center;
-      margin-top: 20px;
-    }
-
-    #progressContainer {
-      display: none;
-      width: 100%;
-      max-width: 500px;
-      height: 20px;
-      margin: 16px auto;
-      background: #e0e0e0;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    #progressBar {
-      width: 0%;
-      height: 100%;
-      background: #4caf50;
-      transition: width 0.3s ease;
-    }
-
-    .niche-hint {
-      font-size: 12px;
-      color: #666;
-      margin-bottom: 10px;
-      text-align: center;
-    }
+    :root { --bg:#f3f5f8; --card:#fff; --ink:#1c2430; --muted:#5c6778; --line:#e1e6ee; --accent:#1f4b6e; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .wrap { max-width:1280px; margin:0 auto; padding:28px 24px 48px; }
+    header { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; }
+    h1 { margin:0 0 6px; font-size:28px; letter-spacing:-.03em; }
+    header p, .quiet { color:var(--muted); }
+    a { color:var(--accent); }
+    button, select, input { font:inherit; }
+    button { height:40px; border:0; border-radius:8px; background:var(--accent); color:#fff; padding:0 14px; cursor:pointer; font-weight:600; }
+    button.ghost { background:transparent; color:var(--muted); border:1px solid var(--line); }
+    button:disabled { opacity:.55; }
+    .search, .filters, .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .search { display:grid; grid-template-columns:1.4fr .8fr .7fr auto; gap:12px; align-items:end; margin-top:16px; }
+    .filters { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    label { display:flex; flex-direction:column; gap:6px; color:var(--muted); font-size:12px; font-weight:600; }
+    input, select { height:40px; border:1px solid #cfd6e0; border-radius:8px; padding:0 10px; background:#fff; color:var(--ink); }
+    .picker { position:relative; }
+    .results-list { position:absolute; z-index:5; left:0; right:0; max-height:280px; overflow:auto; background:#fff; border:1px solid var(--line); border-radius:8px; margin-top:4px; }
+    .results-list button { display:block; width:100%; text-align:left; background:#fff; color:var(--ink); border:0; border-bottom:1px solid var(--line); border-radius:0; height:auto; padding:8px 10px; font-weight:500; }
+    .group-label { padding:6px 10px; font-size:11px; color:var(--muted); background:#f8fafc; }
+    .hot { color:#8a4b08; font-size:11px; }
+    #notice .notice { margin-top:12px; padding:10px 12px; border-radius:8px; background:#e7eef5; }
+    .bar { height:8px; background:#e1e6ee; border-radius:99px; overflow:hidden; margin-top:8px; }
+    #progressBar { height:100%; width:0; background:var(--accent); }
+    .table-wrap { overflow:auto; background:#fff; border:1px solid var(--line); border-radius:14px; margin-top:12px; }
+    table { width:100%; border-collapse:collapse; min-width:1100px; }
+    th, td { padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; font-size:13px; }
+    th { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); background:#f8fafc; position:sticky; top:0; }
+    .chip, .tag { display:inline-block; margin:0 4px 4px 0; padding:2px 7px; border-radius:999px; background:#eef2f6; font-size:12px; }
+    .tag { background:#f4e4d0; color:#7a4510; }
+    .score { font-weight:700; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .empty { padding:24px; text-align:center; color:var(--muted); }
+    @media (max-width:900px) { .search { grid-template-columns:1fr; } }
   </style>
 </head>
-
 <body>
-
-  <div class="start-over" id="startOver">ðŸ”„ START OVER</div>
-
-  <h1>LEAD FINDER TOOL</h1>
-
-  <div class="input-group">
-    <div class="niche-hint">ðŸŽ¯ Elite Google Maps Niches (High-Ticket Â· High Intent)</div>
-
-    <select id="niche">
-
-      <!-- ðŸš¨ EMERGENCY & HIGH-URGENCY SERVICES -->
-      <optgroup label="ðŸš¨ Emergency & High-Urgency Services">
-        <option value="water damage restoration">Water Damage Restoration</option>
-        <option value="mold remediation">Mold Remediation</option>
-        <option value="fire damage restoration">Fire Damage Restoration</option>
-        <option value="basement waterproofing">Basement Waterproofing</option>
-        <option value="foundation repair">Foundation Repair</option>
-        <option value="emergency plumber">Emergency Plumbing</option>
-        <option value="hvac repair">HVAC Repair</option>
-        <option value="garage door repair">Garage Door Repair</option>
-        <option value="locksmith">Locksmith</option>
-        <option value="septic services">Septic Services</option>
-      </optgroup>
-
-      <!-- ðŸ  HIGH-TICKET HOME SERVICES -->
-      <optgroup label="ðŸ  High-Ticket Home Services">
-        <option value="roofing company">Roofers</option>
-        <option value="kitchen remodeling">Kitchen Remodelers</option>
-        <option value="bathroom remodeling">Bathroom Remodelers</option>
-        <option value="general remodeling contractor">General Remodelers (Residential)</option>
-        <option value="window installation">Window & Door Installers</option>
-        <option value="siding contractor">Siding Contractors</option>
-        <option value="concrete contractor">Concrete Contractors</option>
-        <option value="fence installer">Fence & Gate Installers</option>
-        <option value="tree service">Tree Service / Tree Removal</option>
-        <option value="landscaping contractor">Landscaping (Outdoor Living)</option>
-        <option value="gutter installation">Gutter Installation & Cleaning</option>
-        <option value="pressure washing service">Pressure Washing</option>
-      </optgroup>
-
-      <!-- ðŸ¥ CASH-PAY MEDICAL (ELECTIVE) -->
-      <optgroup label="ðŸ¥ Cash-Pay Medical (Elective)">
-        <option value="med spa">Med Spas</option>
-        <option value="cosmetic dentist">Cosmetic Dentists</option>
-        <option value="orthodontist">Orthodontists</option>
-        <option value="laser hair removal">Laser Hair Removal Clinics</option>
-        <option value="botox filler clinic">Botox & Filler Clinics</option>
-        <option value="medical weight loss clinic">Medical Weight Loss Clinics</option>
-        <option value="Skincare Studios">Skincare Studios</option>
-        <option value="Beauty Salons">Beauty Salons</option>
-        <option value="Chiropractors">Chiropractors</option>
-        <option value="Dermatologists">Dermatologists</option>
-        <option value="Massage Clinics">Massage Clinics</option>
-
-      </optgroup>
-
-      <!-- ðŸ’ WEDDINGS & EVENTS (HIGH TICKET) -->
-      <optgroup label="ðŸ’ Weddings & Events (High Ticket)">
-        <option value="wedding venue">Wedding Venues</option>
-        <option value="wedding planner">Wedding Planners</option>
-        <option value="bridal shop">Bridal Shops</option>
-        <option value="wedding catering">Wedding & Private Catering</option>
-        <option value="Event Planning Companies">Event Planning Companies</option>
-        <option value="home remodeling">Home Remodeling</option>
-        <option value="Interior Design Companies">Interior Design Companies</option>
-        <option value="Luxury home renovation">Luxury home renovation</option>
-        <option value="Roof Insulation">Roof Insulation</option>
-        <option value="Villa Renovation">Villa Renovation</option>
-
-      </optgroup>
-
-      <!-- ðŸ¡ REAL ESTATE (RESIDENTIAL ONLY) -->
-      <optgroup label="ðŸ¡ Real Estate (Residential)">
-        <option value="real estate agent">Real Estate Agents</option>
-        <option value="Property Developers">Property Developers</option>
-        <option value="Travel Agencies">Travel Agencies</option>
-        <option value="Flooring Installers">Flooring Installers</option>
-        <option value="Hvac Companies">Hvac Companies</option>
-        <option value="solar panel installation">Solar Panel Installers</option>
-        <option value="Plumbers">Plumbers</option>
-
-
-      </optgroup>
-
-      <!-- ðŸ¾ EDUCATION & PETS (OPTIONAL BUT SOLID) -->
-      <optgroup label="ðŸ¾ Education & Pets">
-        <option value="veterinary clinic">Veterinarians</option>
-        <option value="private school">Private Schools</option>
-        <option value="deck builder">Deck & Patio Builders</option>
-        <option value="pool builder">Pool Builders / Pool Services</option>
-        <option value="Luxury Car Rental">Luxury Car Rental</option>
-        <option value="Luxury Car Dealerships">Luxury Car Dealerships</option>
-        <option value="Car Detailing Studios (Premium)">Car Detailing Studios (Premium)</option>
-        <option value="Auto Repair Shops">Auto Repair Shops</option>
-
-        
-      </optgroup>
-
-    </select>
-
-    <input type="text" id="location" placeholder="City â€“ e.g. Austin, TX">
-  </div>
-
-  <button id="search-btn">SEARCH</button>
-
-  <div class="leads-section" id="leadsSection">
-    <h2>CURRENT LEADS</h2>
-    <table id="leadsTable">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Profile</th>
-          <th>Website</th>
-          <th>Phone</th>
-          <th>Email</th>
-        </tr>
-      </thead>
-      <tbody id="leadsTableTBody"></tbody>
-    </table>
-
-    <div id="leadActions">
-      <button id="enrichMissingLeads">Fill Missing Info</button>
-      <button id="add-emails-btn">Add Emails</button>
-      <button id="downloadCsvBtn">Download CSV</button>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Listings</h1>
+        <p>Search a map, collect the businesses on screen, then read public contact details from their own websites.</p>
+      </div>
+      <div>
+        <a href="settings.html">Settings</a>
+        <button class="ghost" id="startOver" type="button">Reset</button>
+      </div>
+    </header>
+    <form class="search" id="search-form">
+      <label class="picker">Niche
+        <input id="niche-search" type="text" placeholder="Search in English or Arabic" autocomplete="off">
+        <div id="niche-results" class="results-list" hidden></div>
+      </label>
+      <label>Location
+        <input id="location" type="text" placeholder="City, e.g. Jeddah" autocomplete="off">
+      </label>
+      <label>Search language
+        <select id="language">
+          <option value="en">English</option>
+          <option value="ar">Arabic</option>
+          <option value="both">English and Arabic</option>
+        </select>
+      </label>
+      <button type="submit">Search</button>
+    </form>
+    <div class="filters">
+      <input id="filter-text" type="search" placeholder="Filter saved listings">
+      <select id="filter-type"><option value="">Any phone</option><option value="mobile">Mobile</option><option value="landline">Landline</option><option value="toll_free">Toll-free</option><option value="unified">Unified</option></select>
+      <select id="filter-extra"><option value="">All rows</option><option value="email">Has email</option><option value="whatsapp">Has WhatsApp</option><option value="new">New</option><option value="skip">Hidden skipped</option></select>
+      <button class="ghost" id="call-sheet" type="button">Call sheet</button>
     </div>
+    <div id="notice"></div>
+    <div id="progress" hidden>
+      <div id="progress-label"></div>
+      <div class="bar"><div id="progressBar"></div></div>
+    </div>
+    <section id="leadsSection"></section>
   </div>
-
-  <div id="progressContainer">
-    <div id="progressBar"></div>
-  </div>
-
+  <script src="config/defaults.js"></script>
+  <script src="lib/config.js"></script>
+  <script src="lib/phone.js"></script>
+  <script src="lib/site.js"></script>
+  <script src="lib/email.js"></script>
+  <script src="lib/scoring.js"></script>
+  <script src="lib/dedupe.js"></script>
+  <script src="lib/reasons.js"></script>
   <script src="ui.js"></script>
 </body>
 </html>

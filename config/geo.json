@@ -1,0 +1,46 @@
+{
+  "gl": {
+    "ae": "AE", "sa": "SA", "kw": "KW", "qa": "QA", "bh": "BH", "om": "OM", "eg": "EG",
+    "us": "US", "ca": "CA", "gb": "GB", "uk": "GB", "au": "AU", "de": "DE", "fr": "FR",
+    "ie": "IE", "es": "ES", "it": "IT", "nl": "NL"
+  },
+  "domains": {
+    "google.ae": "AE", "google.com.sa": "SA", "google.com.kw": "KW", "google.com.qa": "QA",
+    "google.com.bh": "BH", "google.com.om": "OM", "google.com.eg": "EG", "google.co.uk": "GB",
+    "google.com.au": "AU", "google.ca": "CA", "google.de": "DE", "google.fr": "FR"
+  },
+  "us_states": ["AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"],
+  "ca_provinces": ["ON","QC","BC","AB","MB","SK","NS","NB","NL","PE","YT","NT","NU"],
+  "places": [
+    {"code": "AE", "weight": 5, "phrases": ["united arab emirates", "u.a.e", "uae", "الامارات", "الإمارات"]},
+    {"code": "AE", "weight": 3, "phrases": ["dubai", "abu dhabi", "abudhabi", "sharjah", "ajman", "ras al khaimah", "fujairah", "umm al quwain", "al ain", "دبي", "ابوظبي", "أبوظبي", "الشارقة", "عجمان", "رأس الخيمة", "الفجيرة", "العين"]},
+    {"code": "SA", "weight": 5, "phrases": ["saudi arabia", "kingdom of saudi", "ksa", "السعودية"]},
+    {"code": "SA", "weight": 3, "phrases": ["riyadh", "jeddah", "jedda", "makkah", "mecca", "madinah", "medina", "dammam", "khobar", "dhahran", "taif", "tabuk", "abha", "الرياض", "جدة", "جده", "مكة", "المدينة", "الدمام", "الخبر"]},
+    {"code": "KW", "weight": 5, "phrases": ["kuwait", "الكويت"]},
+    {"code": "KW", "weight": 3, "phrases": ["kuwait city", "hawalli", "salmiya", "حولي", "السالمية"]},
+    {"code": "QA", "weight": 5, "phrases": ["qatar", "قطر"]},
+    {"code": "QA", "weight": 3, "phrases": ["doha", "lusail", "الدوحة", "لوسيل"]},
+    {"code": "BH", "weight": 5, "phrases": ["bahrain", "البحرين"]},
+    {"code": "BH", "weight": 3, "phrases": ["manama", "muharraq", "riffa", "المنامة", "المحرق"]},
+    {"code": "OM", "weight": 5, "phrases": ["oman", "سلطنة عمان"]},
+    {"code": "OM", "weight": 3, "phrases": ["muscat", "salalah", "sohar", "nizwa", "مسقط", "صلالة", "صحار"]},
+    {"code": "EG", "weight": 5, "phrases": ["egypt", "مصر"]},
+    {"code": "EG", "weight": 3, "phrases": ["cairo", "giza", "القاهرة", "الجيزة", "الإسكندرية"]},
+    {"code": "US", "weight": 5, "phrases": ["united states", "u.s.a", "usa"]},
+    {"code": "US", "weight": 3, "phrases": ["austin", "houston", "dallas", "new york", "los angeles", "chicago", "miami", "phoenix", "seattle"]},
+    {"code": "CA", "weight": 5, "phrases": ["canada"]},
+    {"code": "CA", "weight": 3, "phrases": ["toronto", "vancouver", "montreal", "calgary"]},
+    {"code": "GB", "weight": 5, "phrases": ["united kingdom", "britain"]},
+    {"code": "GB", "weight": 3, "phrases": ["london", "manchester", "birmingham", "leeds", "glasgow"]},
+    {"code": "AU", "weight": 5, "phrases": ["australia"]},
+    {"code": "AU", "weight": 3, "phrases": ["sydney", "melbourne", "brisbane", "perth"]},
+    {"code": "DE", "weight": 5, "phrases": ["germany", "deutschland"]},
+    {"code": "DE", "weight": 3, "phrases": ["berlin", "munich", "hamburg"]},
+    {"code": "FR", "weight": 5, "phrases": ["france"]},
+    {"code": "FR", "weight": 3, "phrases": ["paris", "lyon", "marseille"]},
+    {"code": "IE", "weight": 3, "phrases": ["dublin", "ireland"]},
+    {"code": "ES", "weight": 3, "phrases": ["madrid", "barcelona", "spain"]},
+    {"code": "IT", "weight": 3, "phrases": ["rome", "milan", "italy"]},
+    {"code": "NL", "weight": 3, "phrases": ["amsterdam", "netherlands"]}
+  ]
+}

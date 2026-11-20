@@ -1,0 +1,14 @@
+{
+  "max_retries": 3,
+  "retry_delay_ms": 300,
+  "homepage_timeout_ms": 8000,
+  "subpage_timeout_ms": 5000,
+  "max_concurrent_pages": 3,
+  "max_subpages": 6,
+  "cache_ttl_ms": 1800000,
+  "lead_limit": 500,
+  "place_concurrency": 1,
+  "place_delay_ms": 1200,
+  "auto_pipeline": true,
+  "auto_scroll": true
+}
